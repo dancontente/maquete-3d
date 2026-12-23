@@ -552,25 +552,37 @@ const eg=new Map();for(const g of[G[1],G[2]]){const l=[];g.traverse(o=>o.isMesh&
 // ---------- câmeras
 const wfov=()=>Math.min(96,Math.max(76,2*Math.atan(1/pcam.aspect)*180/Math.PI));
 const pcam=new THREE.PerspectiveCamera(34,1,.08,160),ocam=new THREE.OrthographicCamera(-1,1,1,-1,.1,80);ocam.up.set(0,0,-1);
-// comando da câmera: gira em torno do ponto clicado, arrasta o ponto que está sob o cursor e aproxima na direção dele
+// comando da câmera: ela sempre olha para um ponto C que nunca sai da casa. Girar roda em volta de C, arrastar e aproximar movem C dentro do contorno
 const pctl={target:V3(),enabled:true},octl={target:V3(),enabled:false};
-const rig={p:V3(),yaw:0,pit:0,P:V3(),Y:0,T:0,D:10},UPv=V3(0,1,0);let tool='mover',held=false;
+const rig={p:V3(),yaw:0,pit:0,P:V3(),C:V3(),c:V3(),d:10,Y:0,T:0,D:10},UPv=V3(0,1,0);let tool='mover',held=false;
 const fwd=(y,t)=>V3(-Math.sin(y)*Math.cos(t),Math.sin(t),-Math.cos(y)*Math.cos(t)),rgt=y=>V3(Math.cos(y),0,-Math.sin(y));
-function sync(){const d=pctl.target.clone().sub(pcam.position);rig.D=Math.max(.3,d.length());d.normalize();rig.T=rig.pit=Math.asin(Math.max(-1,Math.min(1,d.y)));if(Math.hypot(d.x,d.z)>1e-4)rig.Y=rig.yaw=Math.atan2(-d.x,-d.z);rig.P.copy(pcam.position);rig.p.copy(pcam.position)}
-function guard(){rig.T=Math.max(-1.5707,Math.min(1.45,rig.T));const lo=mode==='baixo'?-9:baseY()+(whole()?.25:.12);if(rig.P.y<lo)rig.P.y=lo;const c=V3((R[room].b[0]+R[room].b[2])/2,baseY(),(R[room].b[1]+R[room].b[3])/2),v=rig.P.clone().sub(c),L=whole()?70:45;if(v.length()>L)rig.P.copy(c).add(v.setLength(L))}
-function rigStep(dt){const k=still?1:1-Math.exp(-dt*22);let y=rig.Y-rig.yaw;const e=rig.p.distanceToSquared(rig.P)+y*y+(rig.T-rig.pit)**2;if(e<1e-9){return}
-  if(e<2e-7){rig.p.copy(rig.P);rig.yaw=rig.Y;rig.pit=rig.T}else{rig.p.lerp(rig.P,k);rig.yaw+=y*k;rig.pit+=(rig.T-rig.pit)*k}
-  pcam.position.copy(rig.p);pcam.rotation.set(rig.pit,rig.yaw,0,'YXZ');pctl.target.copy(rig.p).addScaledVector(fwd(rig.yaw,rig.pit),rig.D);kick()}
-function orbit(dx,dy,pv){const a=-dx,v=rig.P.clone().sub(pv).applyAxisAngle(UPv,a);rig.Y+=a;const t0=rig.T;rig.T=Math.max(-1.5707,Math.min(1.45,rig.T-dy));v.applyAxisAngle(rgt(rig.Y),rig.T-t0);rig.P.copy(pv).add(v);guard()}
+function sync(){const d=pctl.target.clone().sub(pcam.position);rig.D=rig.d=Math.max(.3,d.length());d.normalize();rig.T=rig.pit=Math.asin(Math.max(-1,Math.min(1,d.y)));if(Math.hypot(d.x,d.z)>1e-4)rig.Y=rig.yaw=Math.atan2(-d.x,-d.z);rig.C.copy(pctl.target);rig.c.copy(pctl.target);rig.P.copy(pcam.position);rig.p.copy(pcam.position)}
+// contorno do que está selecionado; k encolhe o contorno em direção ao centro, então de longe a casa fica centralizada e de perto dá para ir até as bordas
+const contorno=()=>room==='casa'||room==='a1'?[outline,R.jardim.poly,R.acesso.poly]:room==='a2'?[outline]:[R[room].poly];
+function prende(x,z,cx,cz,k){let u=cx+(x-cx)/k,w=cz+(z-cz)/k,b=1e9,q=null;for(const p of contorno()){if(inside(p,u,w))return[x,z];for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[j],e=p[i],dx=e[0]-a[0],dz=e[1]-a[1],t=Math.max(0,Math.min(1,((u-a[0])*dx+(w-a[1])*dz)/(dx*dx+dz*dz||1))),X_=a[0]+dx*t,Z_=a[1]+dz*t,d=Math.hypot(X_-u,Z_-w);if(d<b){b=d;q=[X_,Z_]}}}return[cx+(q[0]-cx)*k,cz+(q[1]-cz)*k]}
+const cerca=(n,a,b)=>Math.max(a,Math.min(b,n));
+function limites(){const[P,c]=pose(),y=baseY(),D=P.distanceTo(c);return{c,D,y0:y,y1:y+(room==='casa'?F+H+gap:H)}}
+// vista de cima, a casa inteira com o terreno ocupa mais tela: a câmera recua um pouco enquanto sobe
+const abre=t=>room==='casa'?1+.35*Math.max(0,Math.sin(-t)):1;
+function guard(){const L=limites();rig.D=cerca(rig.D,.9,L.D*1.25*abre(rig.T));const k=cerca(1.2-rig.D/L.D/abre(rig.T),.12,1),[x,z]=prende(rig.C.x,rig.C.z,L.c.x,L.c.z,k);rig.C.set(x,cerca(rig.C.y,L.c.y+(L.y0-L.c.y)*k,L.c.y+(L.y1-L.c.y)*k),z);
+  rig.T=cerca(rig.T,-1.5707,room==='casa'||mode==='baixo'||mode==='frente'?1.45:-.32);const lo=mode==='baixo'?-9:baseY()+(whole()?.25:.12),m=(rig.C.y-lo)/rig.D;if(m<1)rig.T=Math.min(rig.T,Math.asin(Math.max(-1,m)));rig.P.copy(rig.C).addScaledVector(fwd(rig.Y,rig.T),-rig.D)}
+function rigStep(dt){const k=still?1:1-Math.exp(-dt*22),y=rig.Y-rig.yaw,e=rig.c.distanceToSquared(rig.C)+(rig.D-rig.d)**2+y*y+(rig.T-rig.pit)**2;if(e<1e-9)return;
+  if(e<2e-7){rig.c.copy(rig.C);rig.d=rig.D;rig.yaw=rig.Y;rig.pit=rig.T}else{rig.c.lerp(rig.C,k);rig.d+=(rig.D-rig.d)*k;rig.yaw+=y*k;rig.pit+=(rig.T-rig.pit)*k}
+  rig.p.copy(rig.c).addScaledVector(fwd(rig.yaw,rig.pit),-rig.d);pcam.position.copy(rig.p);pcam.rotation.set(rig.pit,rig.yaw,0,'YXZ');pctl.target.copy(rig.c);kick()}
+// gira em volta do centro da tela; quanto mais longe, mais a vista volta para o meio da casa
+function orbit(dx,dy){const L=limites();const o=abre(rig.T);rig.Y-=dx;rig.T=cerca(rig.T-dy,-1.5707,1.45);rig.D*=abre(rig.T)/o;rig.C.lerp(L.c,Math.min(.5,Math.hypot(dx,dy)*.35*Math.min(1,rig.D/L.D)));guard()}
 // quanto vale um ponto da tela, em metros, na profundidade do objeto apontado
 const perPx=d=>2*d*Math.tan(pcam.fov*Math.PI/360)/stage.clientHeight;
-function pan(dx,dy,depth){if(cam===ocam){const k=(ocam.right-ocam.left)/ocam.zoom/stage.clientWidth;ocam.position.x-=dx*k;ocam.position.z-=dy*k;kick();return}
-  const k=perPx(depth),u=V3().crossVectors(rgt(rig.Y),fwd(rig.Y,rig.T));rig.P.addScaledVector(rgt(rig.Y),-dx*k).addScaledVector(u,dy*k);guard()}
+function pan(dx,dy,depth){if(cam===ocam){const k=(ocam.right-ocam.left)/ocam.zoom/stage.clientWidth;ocam.position.x-=dx*k;ocam.position.z-=dy*k;guardO();return}
+  const k=perPx(depth),u=V3().crossVectors(rgt(rig.Y),fwd(rig.Y,rig.T));rig.C.addScaledVector(rgt(rig.Y),-dx*k).addScaledVector(u,dy*k);guard()}
 // arrasta o chão, como num mapa; de lado, desliza no plano da tela
-const vel={x:0,y:0,k:'',t:0,z:1};function arrasta(x0,y0,x1,y1,g){if(cam===ocam||rig.T>-.38)return pan(x1-x0,y1-y0,g.z);const b=el.getBoundingClientRect(),h=Math.tan(pcam.fov*Math.PI/360),F_=fwd(rig.Y,rig.T),R_=rgt(rig.Y),U=V3().crossVectors(R_,F_),at=(x,y)=>{const d=F_.clone().addScaledVector(R_,((x-b.left)/b.width*2-1)*h*pcam.aspect).addScaledVector(U,(1-(y-b.top)/b.height*2)*h),t=(g.p.y-rig.P.y)/Math.min(-.08,d.y);return d.multiplyScalar(Math.min(t,rig.D*4))},A=at(x0,y0),B=at(x1,y1);rig.P.x+=A.x-B.x;rig.P.z+=A.z-B.z;guard()}
-function glide(dt){if(!vel.k||pts.size)return;const e=Math.exp(-dt*(mode==='andar'?6:4.2));vel.x*=e;vel.y*=e;if(Math.hypot(vel.x,vel.y)<12){vel.k='';idle=0;cut=true;return}const dx=vel.x*dt,dy=vel.y*dt;kick();if(mode==='andar'){me.yaw+=dx*.0042;me.pitch=Math.max(-1.3,Math.min(1.3,me.pitch+dy*.0042))}else if(vel.k==='girar')orbit(dx*.0055,dy*.0055,vel.p);else{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.6;arrasta(x,y,x+dx,y+dy,{z:vel.z,p:vel.p})}}
-function dolly(f,pt){if(cam===ocam){const z=Math.max(.5,Math.min(14,ocam.zoom/f)),q=1-ocam.zoom/z;ocam.position.x+=(pt.x-ocam.position.x)*q;ocam.position.z+=(pt.z-ocam.position.z)*q;ocam.zoom=z;ocam.updateProjectionMatrix();kick();return}
-  const v=pt.clone().sub(rig.P),l=v.length();let m=l*(1-f);if(f<1)m=Math.max(m,.35*(1-f));rig.P.addScaledVector(v.normalize(),m);rig.D=Math.max(.6,rig.D*f);guard()}
+const vel={x:0,y:0,k:'',t:0,z:1};function arrasta(x0,y0,x1,y1,g){if(cam===ocam||rig.T>-.38)return pan(x1-x0,y1-y0,g.z);const b=el.getBoundingClientRect(),h=Math.tan(pcam.fov*Math.PI/360),F_=fwd(rig.Y,rig.T),R_=rgt(rig.Y),U=V3().crossVectors(R_,F_),at=(x,y)=>{const d=F_.clone().addScaledVector(R_,((x-b.left)/b.width*2-1)*h*pcam.aspect).addScaledVector(U,(1-(y-b.top)/b.height*2)*h),t=(g.p.y-rig.P.y)/Math.min(-.08,d.y);return d.multiplyScalar(Math.min(t,rig.D*4))},A=at(x0,y0),B=at(x1,y1);rig.C.x+=A.x-B.x;rig.C.z+=A.z-B.z;guard()}
+function glide(dt){if(!vel.k||pts.size)return;const e=Math.exp(-dt*(mode==='andar'?6:4.2));vel.x*=e;vel.y*=e;if(Math.hypot(vel.x,vel.y)<12){vel.k='';idle=0;cut=true;return}const dx=vel.x*dt,dy=vel.y*dt;kick();if(mode==='andar'){me.yaw+=dx*.0042;me.pitch=Math.max(-1.3,Math.min(1.3,me.pitch+dy*.0042))}else if(vel.k==='girar')orbit(dx*.0055,dy*.0055);else{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height*.6;arrasta(x,y,x+dx,y+dy,{z:vel.z,p:vel.p})}}
+function guardO(){const b=R[room].b,x=(b[0]+b[2])/2,z=(b[1]+b[3])/2,q=prende(ocam.position.x,ocam.position.z,x,z,cerca(1.15-1/ocam.zoom,.1,1));ocam.position.x=q[0];ocam.position.z=q[1];ocam.updateProjectionMatrix();kick()}
+// aproxima na direção do ponto apontado; se ele estiver fora da casa, vai para o ponto mais próximo dela
+function dolly(f,pt){const c=cam===ocam?ocam.position:rig.C,b=R[room].b,[x,z]=prende(pt.x,pt.z,(b[0]+b[2])/2,(b[1]+b[3])/2,1);
+  if(cam===ocam){const n=cerca(ocam.zoom/f,.8,14),q=1-ocam.zoom/n;c.x+=(x-c.x)*q;c.z+=(z-c.z)*q;ocam.zoom=n;guardO();return}
+  const n=cerca(rig.D*f,.9,limites().D*1.25*abre(rig.T)),q=1-n/rig.D;c.lerp(V3(x,pt.y,z),q);rig.D=n;guard()}
 const VW={'3d':'Perspectiva',cima:'De cima',frente:'De frente',baixo:'De baixo',tracos:'Só traços',planta:'Planta baixa',andar:'Caminhar'};
 const HT={'3d':'Arraste para deslizar, role para aproximar, use o botão direito para girar. Dois cliques levam você para dentro.',cima:'Arraste para deslizar. O botão direito gira.',frente:'A parede entre você e o ambiente baixa sozinha.',baixo:'Você está olhando para o teto. Arraste para girar.',tracos:'Só as linhas. Arraste para girar.',planta:'Em laranja, com ≈, medidas deduzidas.',andar:'Arraste para olhar em volta. Clique no chão para ir até lá, ou role para andar.'};
 let room='casa',mode='3d',anim=null,cam=pcam,dirty=60,gap=0;const on={mov:true,nomes:false,medir:false,sep:false,telhado:true},keys={};
@@ -586,7 +598,7 @@ function pose(){const[x0,z0,x1,z1]=R[room].b,w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0
 function fly(P,T){if(still){pcam.position.copy(P);pctl.target.copy(T);pcam.lookAt(T);sync();anim=null;kick();return}anim={p0:pcam.position.clone().sub(pctl.target),t0:pctl.target.clone(),p1:P.clone().sub(T),t1:T.clone(),k:0};anim.s0=new THREE.Spherical().setFromVector3(anim.p0);anim.s1=new THREE.Spherical().setFromVector3(anim.p1);let q=anim.s1.theta-anim.s0.theta;while(q>Math.PI)q-=2*Math.PI;while(q<-Math.PI)q+=2*Math.PI;anim.q=q}
 function frame(){kick(60);if(mode==='andar')return enter();
   if(mode==='planta'){const[x0,z0,x1,z1]=R[room].b,cx=(x0+x1)/2,cz=(z0+z1)/2;ocam.position.set(cx,30,cz);ocam.zoom=1;ocam.userData.b=[x1-x0+.7,z1-z0+(whole()?2.4:1.6)];size();return}
-  fly(...pose())}
+  rig.F=limites().D;fly(...pose())}
 
 // ---------- caminhar
 const me={x:0,z:0,y:0,yaw:0,pitch:-.05,goal:null},EYE=1.6;
@@ -664,7 +676,7 @@ function forro(){const up=!!voo&&pcam.position.y>me.y+H-.12;roof.visible=on.telh
 function descer(k,f,x,z){const p0=pcam.position.clone(),q0=pcam.quaternion.clone(),f0=pcam.fov;room=R[k].w?k:room;mode='andar';clearM();apply();if(x!==undefined){me.y=f===2?F:0;me.x=x;me.z=z;step(0,0);const b=R[k].b;let d=[(b[0]+b[2])/2-x,(b[1]+b[3])/2-z];if(Math.hypot(...d)<.5)d=[-Math.sin(rig.Y),-Math.cos(rig.Y)];me.yaw=Math.atan2(-d[0],-d[1]);me.pitch=-.12;me.ey=undefined}if(!still){voo={p0,q0,f0,k:0};forro()}kick(80)}
 const anel=new THREE.Mesh(new THREE.RingGeometry(.13,.17,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false,toneMapped:false}));anel.rotation.x=-Math.PI/2;anel.visible=false;anel.renderOrder=5;scene.add(anel);
 const spin=a=>{if(cam===ocam)return;if(mode==='andar'){me.yaw+=a/2;kick();return}const v=pcam.position.clone().sub(pctl.target).applyAxisAngle(V3(0,1,0),a);fly(pctl.target.clone().add(v),pctl.target.clone())};
-const zoom=k=>{if(mode==='andar')return lens(k);if(cam===ocam){ocam.zoom=Math.max(.5,Math.min(14,ocam.zoom/k));ocam.updateProjectionMatrix();kick()}else fly(pctl.target.clone().add(pcam.position.clone().sub(pctl.target).multiplyScalar(k)),pctl.target.clone())};
+const zoom=k=>{if(mode==='andar')return lens(k);if(anim){anim=null;sync()}dolly(k,cam===ocam?ocam.position:rig.C)};
 $('rl').onclick=()=>spin(-Math.PI/4);$('rr').onclick=()=>spin(Math.PI/4);$('zi').onclick=()=>zoom(.75);$('zo').onclick=()=>zoom(1.33);$('zf').onclick=()=>frame();
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.metaKey||e.ctrlKey||e.altKey)return;keys[k]=1;if(anim&&/^(arrow|[wasd]$|[-+=]$)/.test(k)){anim=null;sync()}if(k==='escape'){if(on.medir){on.medir=false;clearM();apply()}else if(mode==='andar')view('3d');else go(whole()?'casa':'a'+fl())}if(k.startsWith('arrow'))e.preventDefault();kick()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
@@ -736,14 +748,14 @@ function aim(e){const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;retur
 const depthOf=p=>Math.max(.5,p.clone().sub(rig.P).dot(fwd(rig.Y,rig.T))),pts=new Map();let gest=null,moved=0,drag=false;
 const mover=e=>mode==='planta'||(mode==='andar'?e.button===2||held:(tool==='mover')!==(held||e.shiftKey||e.ctrlKey||e.button===2||e.button===1));
 const two=()=>{const[a,b]=[...pts.values()];return{clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1,a:Math.atan2(a.y-b.y,a.x-b.x)}};
-function begin(e,k){vel.k='';vel.x=vel.y=0;vel.t=0;const p=mode==='andar'?null:aim(e);gest={k,x:e.clientX,y:e.clientY,p,z:p&&cam===pcam?depthOf(p):1,d:e.d,a:e.a};if(k==='girar'&&p){const c=pctl.target;if(p.distanceTo(rig.P)>rig.D*2)gest.p=c.clone()}el.style.cursor=k==='girar'?'':'grabbing'}
+function begin(e,k){vel.k='';vel.x=vel.y=0;vel.t=0;const p=mode==='andar'?null:aim(e);gest={k,x:e.clientX,y:e.clientY,p,z:p&&cam===pcam?depthOf(p):1,d:e.d,a:e.a};if(k==='girar'&&p){const b=el.getBoundingClientRect(),m=aim({clientX:b.left+b.width/2,clientY:b.top+b.height/2}),n=m.distanceTo(rig.P),L=limites(),[x,z]=prende(m.x,m.z,L.c.x,L.c.z,1);if(rig.D<L.D*.5&&n>rig.D*.4&&n<rig.D*1.7&&Math.hypot(x-m.x,z-m.z)<.05){rig.C.copy(m);rig.D=n}}el.style.cursor=k==='girar'?'':'grabbing'}
 el.addEventListener('contextmenu',e=>e.preventDefault());
 el.addEventListener('pointerdown',e=>{if(e.button===1)e.preventDefault();if(anim){anim=null;sync()}el.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});drag=true;
   if(pts.size===2){moved=99;begin(two(),'dois')}else if(pts.size===1){moved=0;begin(e,mover(e)?'mover':'girar')}kick()});
 el.addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(!q||!gest)return;q.x=e.clientX;q.y=e.clientY;if(pts.size>2)return;const t=gest.k==='dois'?two():e,dx=t.clientX-gest.x,dy=t.clientY-gest.y;moved+=Math.hypot(dx,dy);if(moved<4)return;const tn=performance.now(),dT=Math.max(4,tn-(vel.t||tn-16))/1000;vel.t=tn;vel.x+=(dx/dT-vel.x)*.45;vel.y+=(dy/dT-vel.y)*.45;const px0=gest.x,py0=gest.y;gest.x=t.clientX;gest.y=t.clientY;
   if(mode==='andar'){if(gest.k==='girar'){me.yaw+=dx*.0042;me.pitch=Math.max(-1.3,Math.min(1.3,me.pitch+dy*.0042))}else{me.goal=null;const c=Math.cos(me.yaw),n=Math.sin(me.yaw),a=-dx*.008,b=dy*.008;step(c*a-n*b,-n*a-c*b);if(gest.k==='dois'&&Math.abs(t.d-gest.d)>1){lens(gest.d/t.d);gest.d=t.d}}}
-  else if(gest.k==='girar')orbit(dx*.0055,dy*.0055,gest.p);
-  else{arrasta(px0,py0,t.clientX,t.clientY,gest);if(gest.k==='dois'){dolly(gest.d/t.d,gest.p);if(cam===pcam){let da=t.a-gest.a;da=Math.atan2(Math.sin(da),Math.cos(da));orbit(da,0,gest.p);gest.z=depthOf(gest.p)}gest.d=t.d;gest.a=t.a}}kick()});
+  else if(gest.k==='girar')orbit(dx*.0055,dy*.0055);
+  else{arrasta(px0,py0,t.clientX,t.clientY,gest);if(gest.k==='dois'){dolly(gest.d/t.d,gest.p);if(cam===pcam){let da=t.a-gest.a;da=Math.atan2(Math.sin(da),Math.cos(da));orbit(da,0);gest.z=depthOf(gest.p)}gest.d=t.d;gest.a=t.a}}kick()});
 const fim=e=>{if(!pts.delete(e.pointerId))return;if(pts.size===1){const[p]=pts.values();begin({clientX:p.x,clientY:p.y},tool);moved=99;return}if(pts.size)return;drag=false;idle=0;cut=true;el.style.cursor=tool==='mover'||held?'grab':'';const c=e.type==='pointerup'&&moved<4&&e.button===0;if(moved>4&&moved!==99&&gest&&performance.now()-vel.t<60&&!still&&cam===pcam&&!(mode==='andar'&&gest.k!=='girar')){vel.k=gest.k;vel.p=gest.p;vel.z=gest.z}gest=null;kick();if(!c)return;
   if(on.medir){const h=hit(e,floors);if(h)mark(h.point)}else if(mode==='andar'){const w=walls.filter(q=>q.g.visible&&q.kind!=='g').map(q=>q.g),h=hit(e,[...floors,...stair.children,...w]);if(h&&!w.includes(h.object))me.goal=[h.point.x,h.point.z]}};
 el.addEventListener('pointerup',fim);el.addEventListener('pointercancel',fim);
@@ -759,7 +771,7 @@ stage.addEventListener('wheel',e=>{if(e.target.closest('.fl'))return;e.preventDe
   dolly(Math.exp(Math.max(-60,Math.min(60,dy))*(e.ctrlKey?.011:.0032)),wP.p)},{passive:false});
 // teclado fora do modo caminhar: setas arrastam a vista, Shift com setas gira, + e − aproximam
 function keyNav(dt){const x=(keys.arrowright||keys.d?1:0)-(keys.arrowleft||keys.a?1:0),y=(keys.arrowup||keys.w?1:0)-(keys.arrowdown||keys.s?1:0),z=(keys['+']||keys['=']?1:0)-(keys['-']?1:0);if(!x&&!y&&!z)return;kick();idle=0;
-  if(cam===pcam&&keys.shift)orbit(-x*dt*1.4,y*dt*1.1,pctl.target);else if(x||y)pan(-x*dt*620,y*dt*620,rig.D);if(z)dolly(Math.exp(-z*dt*1.5),cam===ocam?ocam.position:pctl.target)}
+  if(cam===pcam&&keys.shift)orbit(-x*dt*1.4,y*dt*1.1);else if(x||y)pan(-x*dt*620,y*dt*620,rig.D);if(z)dolly(Math.exp(-z*dt*1.5),cam===ocam?ocam.position:pctl.target)}
 const setTool=t=>{tool=t;document.querySelectorAll('[data-n]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===t));el.style.cursor=t==='mover'?'grab':''};document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>setTool(b.dataset.n));setTool('mover');
 addEventListener('keydown',e=>{if(e.code==='Space'&&!e.target.closest?.('button')){held=true;el.style.cursor='grab';e.preventDefault()}});addEventListener('keyup',e=>{if(e.code==='Space'){held=false;setTool(tool)}});
 
@@ -776,9 +788,9 @@ const ln_=()=>mode==='tracos';function heights(dt){const plan=mode==='planta',w=
     const mm=act||plan?q.m0:mat.off;if(q.g.material!==mm&&!ln_()){q.g.material=mm;ch=true}if(q.cur!==top){q.cur+=(top-q.cur)*(still?1:Math.min(1,dt*8));if(Math.abs(top-q.cur)<.003)q.cur=top;const h=q.cur-y0;q.g.visible=h>.004;if(h>.004)q.g.scale.y=h;ch=true}}
   if(ch)kick(4)}
 function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ren.setSize(w,h);sizeFX(w,h);lr.setSize(w,h);pcam.aspect=w/h;if(mode==='andar')pcam.fov=wfov()*(me.lens||1);pcam.updateProjectionMatrix();
-  const b=ocam.userData.b||[9,13],k=Math.max(b[0]/w,b[1]/h)/2;Object.assign(ocam,{left:-w*k,right:w*k,top:h*k,bottom:-h*k});ocam.updateProjectionMatrix();kick(20)}
+  const b=ocam.userData.b||[9,13],k=Math.max(b[0]/w,b[1]/h)/2;Object.assign(ocam,{left:-w*k,right:w*k,top:h*k,bottom:-h*k});ocam.updateProjectionMatrix();if(mode!=='andar'&&!anim){const D=limites().D;if(rig.F&&cam===pcam&&rig.F!==D){rig.D*=D/rig.F;guard()}rig.F=D}kick(20)}
 const ro=new ResizeObserver(size);ro.observe(stage);size();
-{const[p,t]=pose();pcam.position.copy(p);pctl.target.copy(t);pcam.lookAt(t);sync()}ocam.lookAt(0,-1e5,0);ocam.rotation.set(-Math.PI/2,0,0);apply();$('load').remove();for(const[i,k]of['fora','estudio','vazio'].entries())setTimeout(()=>luz(k),300+i*900);
+rig.F=limites().D;{const[p,t]=pose();pcam.position.copy(p);pctl.target.copy(t);pcam.lookAt(t);sync()}ocam.lookAt(0,-1e5,0);ocam.rotation.set(-Math.PI/2,0,0);apply();$('load').remove();for(const[i,k]of['fora','estudio','vazio'].entries())setTimeout(()=>luz(k),300+i*900);
 const clock=new THREE.Clock();
 ren.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),g=on.sep&&room==='casa'?2.4:0;
   if(Math.abs(gap-g)>.003){gap+=(g-gap)*(still?1:Math.min(1,dt*6));G[2].position.y=F+gap;GI.gap.value=gap;shD=true;kick()}else if(gap!==g){gap=g;G[2].position.y=F+g;GI.gap.value=g;shD=true;kick()}
