@@ -258,7 +258,7 @@ const R={
 for(const r of Object.values(R))if(!r.b){const xs=r.poly.map(p=>p[0]),zs=r.poly.map(p=>p[1]);r.b=[Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]}
 
 // ---------- construção
-const walls=[],floors=[],ceils=[],solids=[],blocks=[],leaves=[],furn=[];let wi=0;
+const chao=[],walls=[],floors=[],ceils=[],solids=[],blocks=[],leaves=[],furn=[];let wi=0;
 function reg(g,f,y0,y1,rooms,kind){if(kind==='w'&&y1===H)y1+=(wi++%9)*.0006;g.position.y=y0;g.scale.y=y1-y0;g.castShadow=kind!=='g';g.receiveShadow=kind!=='g';G[f].add(g);walls.push({m0:g.material,g,f,y0,y1,rooms,kind,cur:y1,cut:false,c:g.userData.c})}
 const unit=new Map();function ubox(w,d){const k=w.toFixed(3)+d.toFixed(3);if(!unit.has(k)){const b=new THREE.BoxGeometry(w,1,d);b.translate(0,.5,0);unit.set(k,b)}return unit.get(k)}
 function bx(f,x0,z0,x1,z1,y0,y1,m,rooms,kind='w'){if(x1-x0<.004||z1-z0<.004||y1-y0<.004)return;const g=new THREE.Mesh(ubox(x1-x0,z1-z0),m);g.position.set((x0+x1)/2,0,(z0+z1)/2);g.userData.c=[(x0+x1)/2,(z0+z1)/2];reg(g,f,y0,y1,rooms,kind)}
@@ -381,8 +381,8 @@ const spots=[];{const L={quarto:[[1.2,.8],[3.3,.8],[1.2,2.6],[3.3,2.6],[2.12,4.3
  for(const k in L)for(const[x,z]of L[k]){const f=R[k].f,y=(k==='sala'?2.44:H-.01),g=new THREE.Group(),a=new THREE.Mesh(new THREE.BoxGeometry(.13,.012,.13),mat.white),e=new THREE.Mesh(new THREE.BoxGeometry(.095,.006,.095),mat.spot);a.position.y=-.005;e.position.y=-.012;g.add(a,e);g.position.set(x,y,z);g.userData={room:k,f};g.visible=false;G[f].add(g);ceils.push(g);spots.push([x,y+(f===2?F:0)-.02,z])}}
 // laje entre os andares, com o vazio da escada
 const outline=[[-.1,-.22],[4.74,-.22],[4.74,3.63],[4.28,3.63],[4.28,11.12],...arc(0,CL,-.09).reverse()];
-{const s=shape(outline);s.holes.push(new THREE.Path(voidP.map(p=>new THREE.Vector2(p[0],-p[1]))));const g=new THREE.ExtrudeGeometry(s,{depth:SLAB-.006,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,[mat.ceil,mat.ext]);m.position.y=-SLAB;m.castShadow=m.receiveShadow=true;m.name='laje';G[2].add(m)}
-{const g=new THREE.Mesh(prism(outline,.28),mat.pli);g.position.y=-.3;g.receiveShadow=true;G[1].add(g);const e=new THREE.Mesh(prism([[-.1,Z0],...arc(0,CL,-.09),[X1,11.12],...GO.slice().reverse()],.12),mat.slab);e.position.y=-.3;e.receiveShadow=true;G[1].add(e)}
+{const s=shape(outline);s.holes.push(new THREE.Path(voidP.map(p=>new THREE.Vector2(p[0],-p[1]))));const g=new THREE.ExtrudeGeometry(s,{depth:SLAB-.006,bevelEnabled:false});g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,[mat.ceil,mat.ext]);m.position.y=-SLAB;m.castShadow=m.receiveShadow=true;m.name='laje';G[2].add(m);chao.push(m)}
+{const g=new THREE.Mesh(prism(outline,.28),mat.pli);chao.push(g);g.position.y=-.3;g.receiveShadow=true;G[1].add(g);const e=new THREE.Mesh(prism([[-.1,Z0],...arc(0,CL,-.09),[X1,11.12],...GO.slice().reverse()],.12),mat.slab);chao.push(e);e.position.y=-.3;e.receiveShadow=true;G[1].add(e)}
 const ground=new THREE.Group();scene.add(ground);
 // calçada, meio-fio e rua do lado de fora da grade
 {const O=(d,a=0)=>{const n=GO.length,o=[];for(let i=0;i<n;i++){const p=GO[Math.max(0,i-1)],q=GO[Math.min(n-1,i+1)],l=Math.hypot(q[0]-p[0],q[1]-p[1]);o.push([GO[i][0]-(q[1]-p[1])/l*-d*-1,GO[i][1]+(q[0]-p[0])/l*-d*-1])}return o};
@@ -565,7 +565,7 @@ function limites(){const[P,c]=pose(),y=baseY(),D=P.distanceTo(c);return{c,D,y0:y
 // vista de cima, a casa inteira com o terreno ocupa mais tela: a câmera recua um pouco enquanto sobe
 const abre=t=>room==='casa'?1+.35*Math.max(0,Math.sin(-t)):1;
 function guard(){const L=limites();rig.D=cerca(rig.D,.9,L.D*1.25*abre(rig.T));const k=cerca(1.2-rig.D/L.D/abre(rig.T),.12,1),[x,z]=prende(rig.C.x,rig.C.z,L.c.x,L.c.z,k);rig.C.set(x,cerca(rig.C.y,L.c.y+(L.y0-L.c.y)*k,L.c.y+(L.y1-L.c.y)*k),z);
-  rig.T=cerca(rig.T,-1.5707,room==='casa'||mode==='baixo'||mode==='frente'?1.45:-.32);const lo=mode==='baixo'?-9:baseY()+(whole()?.25:.12),m=(rig.C.y-lo)/rig.D;if(m<1)rig.T=Math.min(rig.T,Math.asin(Math.max(-1,m)));rig.P.copy(rig.C).addScaledVector(fwd(rig.Y,rig.T),-rig.D)}
+  rig.T=mode==='baixo'?cerca(rig.T,.55,1.5):cerca(rig.T,-1.5707,room==='casa'||mode==='frente'?1.45:-.32);const lo=mode==='baixo'?-99:baseY()+(whole()?.25:.12),m=(rig.C.y-lo)/rig.D;if(m<1)rig.T=Math.min(rig.T,Math.asin(Math.max(-1,m)));rig.P.copy(rig.C).addScaledVector(fwd(rig.Y,rig.T),-rig.D)}
 function rigStep(dt){const k=still?1:1-Math.exp(-dt*22),y=rig.Y-rig.yaw,e=rig.c.distanceToSquared(rig.C)+(rig.D-rig.d)**2+y*y+(rig.T-rig.pit)**2;if(e<1e-9)return;
   if(e<2e-7){rig.c.copy(rig.C);rig.d=rig.D;rig.yaw=rig.Y;rig.pit=rig.T}else{rig.c.lerp(rig.C,k);rig.d+=(rig.D-rig.d)*k;rig.yaw+=y*k;rig.pit+=(rig.T-rig.pit)*k}
   rig.p.copy(rig.c).addScaledVector(fwd(rig.yaw,rig.pit),-rig.d);pcam.position.copy(rig.p);pcam.rotation.set(rig.pit,rig.yaw,0,'YXZ');pctl.target.copy(rig.c);kick()}
@@ -584,7 +584,7 @@ function dolly(f,pt){const c=cam===ocam?ocam.position:rig.C,b=R[room].b,[x,z]=pr
   if(cam===ocam){const n=cerca(ocam.zoom/f,.8,14),q=1-ocam.zoom/n;c.x+=(x-c.x)*q;c.z+=(z-c.z)*q;ocam.zoom=n;guardO();return}
   const n=cerca(rig.D*f,.9,limites().D*1.25*abre(rig.T)),q=1-n/rig.D;c.lerp(V3(x,pt.y,z),q);rig.D=n;guard()}
 const VW={'3d':'Perspectiva',cima:'De cima',frente:'De frente',baixo:'De baixo',tracos:'Só traços',planta:'Planta baixa',andar:'Caminhar'};
-const HT={'3d':'Arraste para deslizar, role para aproximar, use o botão direito para girar. Dois cliques levam você para dentro.',cima:'Arraste para deslizar. O botão direito gira.',frente:'A parede entre você e o ambiente baixa sozinha.',baixo:'Você está olhando para o teto. Arraste para girar.',tracos:'Só as linhas. Arraste para girar.',planta:'Em laranja, com ≈, medidas deduzidas.',andar:'Arraste para olhar em volta. Clique no chão para ir até lá, ou role para andar.'};
+const HT={'3d':'Arraste para deslizar, role para aproximar, use o botão direito para girar. Dois cliques levam você para dentro.',cima:'Arraste para deslizar. O botão direito gira.',frente:'A parede entre você e o ambiente baixa sozinha.',baixo:'O andar visto por baixo, sem o piso. Arraste para girar.',tracos:'Só as linhas. Arraste para girar.',planta:'Em laranja, com ≈, medidas deduzidas.',andar:'Arraste para olhar em volta. Clique no chão para ir até lá, ou role para andar.'};
 let room='casa',mode='3d',anim=null,cam=pcam,dirty=60,gap=0;const on={mov:true,nomes:false,medir:false,sep:false,telhado:true},keys={};
 const kick=(n=8)=>{dirty=Math.max(dirty,n)};
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -593,7 +593,7 @@ const shown=(k,f)=>room==='casa'||(whole()?f===fl():k===room||(room==='escada'&&
 const baseY=()=>fl()===2?F:0;
 function pose(){const[x0,z0,x1,z1]=R[room].b,w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0+z1)/2,y=baseY(),a=Math.min(1,pcam.aspect*.92),hh=room==='casa'?F*2+gap:H,
   dist=Math.hypot(w,d,hh)*.5/Math.sin(17*Math.PI/180)/a*(room==='casa'?.8:whole()?.97:1.02),c=V3(cx,y+(room==='casa'?F*.8+gap*.5:whole()?.4:.7),cz),go=(az,el,k=1)=>[c.clone().add(V3(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el)).multiplyScalar(dist*k)),c];
-  if(mode==='cima')return go(0,1.45);if(mode==='frente')return go(room==='video'?Math.PI:0,.16,.95);if(mode==='baixo')return[V3(cx,y+.3,cz+d*.3),V3(cx,y+H,cz-d*.15)];
+  if(mode==='cima')return go(0,1.45);if(mode==='frente')return go(room==='video'?Math.PI:0,.16,.95);if(mode==='baixo'){c.y=y+1.5;return go(whole()?-.5:-.35,-1.12,whole()?1.02:1.1)}
   return go(room==='varanda'?-1.2:whole()?-.62:-.42,room==='casa'?.2:whole()?1.04:1.1)}
 function fly(P,T){if(still){pcam.position.copy(P);pctl.target.copy(T);pcam.lookAt(T);sync();anim=null;kick();return}anim={p0:pcam.position.clone().sub(pctl.target),t0:pctl.target.clone(),p1:P.clone().sub(T),t1:T.clone(),k:0};anim.s0=new THREE.Spherical().setFromVector3(anim.p0);anim.s1=new THREE.Spherical().setFromVector3(anim.p1);let q=anim.s1.theta-anim.s0.theta;while(q>Math.PI)q-=2*Math.PI;while(q<-Math.PI)q+=2*Math.PI;anim.q=q}
 function frame(){kick(60);if(mode==='andar')return enter();
@@ -649,15 +649,17 @@ function ui(){document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('a
 let hintT;
 let gi=true,fora=true;function apply(){const plan=mode==='planta',w=mode==='andar',ln=mode==='tracos';if(plan&&room==='casa')room='a2';
   if(w)enter();ui();$('hint').textContent=on.medir?'Clique em dois pontos do piso para medir a distância.':HT[mode];$('hint').style.opacity=1;clearTimeout(hintT);if(!on.medir)hintT=setTimeout(()=>$('hint').style.opacity=0,7000);
-  if(!w)anel.visible=false;cam=plan?ocam:pcam;octl.enabled=plan;pctl.enabled=!plan&&!w;if(w)me.lens=1;pcam.fov=w?wfov():mode==='baixo'?62:34;pcam.near=w||mode==='baixo'?.08:.5;pcam.updateProjectionMatrix();
+  if(!w)anel.visible=false;cam=plan?ocam:pcam;octl.enabled=plan;pctl.enabled=!plan&&!w;if(w)me.lens=1;pcam.fov=w?wfov():34;pcam.near=w?.08:.5;pcam.updateProjectionMatrix();
   
-  for(const m of surf)m.visible=!ln;lines.forEach(l=>l.visible=ln);sun.castShadow=!plan;ground.visible=!plan&&!ln&&(fl()!==2||w);
-  gi=!plan&&!ln;GI.on.value=gi&&GI.v.value?1:0;fora=gi&&(w||room==='casa'||mode==='baixo');sun.intensity=gi?(w?2.2:fora?3.8:1.05):2.6;sun.color.set(fora?0xfff0dc:0xfffaf4);scene.environment=ENV[+fora];skyM.uniforms.cl.value=1;sky.visible=gi&&(w||room==='casa');ground.children[2].visible=fora;fadeR.value=sky.visible?58:22;amb.intensity=gi?1.2:2.6;GI.on.value=0;SUN.copy(KEY[+fora]);GI.A.value.set(...(fora?[.66,.65,.63]:[.72,.72,.72]));GI.B.value.set(...(fora?[.98,1.03,1.12]:[1.06,1.06,1.06]));mat.spot.emissiveIntensity=fora?9:2.5;mat.glass.opacity=fora?.1:.16;mat.wall.color.set(plan?0x1c1e20:0xf6f5f2);mat.ext.color.set(plan?0x0c0d0e:0xcdbcb3);mat.base.visible=!plan&&!ln;if(!w)mat.cur.opacity=fora?.3:.42;
+  for(const m of surf)m.visible=!ln;lines.forEach(l=>l.visible=ln);sun.castShadow=!plan;ground.visible=!plan&&!ln&&mode!=='baixo'&&(fl()!==2||w);
+  gi=!plan&&!ln;GI.on.value=gi&&GI.v.value?1:0;fora=gi&&(w||room==='casa');sun.intensity=gi?(w?2.2:fora?3.8:1.05):2.6;sun.color.set(fora?0xfff0dc:0xfffaf4);scene.environment=ENV[+fora];skyM.uniforms.cl.value=1;sky.visible=gi&&(w||room==='casa');ground.children[2].visible=fora;fadeR.value=sky.visible?58:22;amb.intensity=gi?1.2:2.6;GI.on.value=0;SUN.copy(KEY[+fora]);GI.A.value.set(...(fora?[.66,.65,.63]:[.72,.72,.72]));GI.B.value.set(...(fora?[.98,1.03,1.12]:[1.06,1.06,1.06]));mat.spot.emissiveIntensity=fora?9:2.5;mat.glass.opacity=fora?.1:.16;mat.wall.color.set(plan?0x1c1e20:0xf6f5f2);mat.ext.color.set(plan?0x0c0d0e:0xcdbcb3);mat.base.visible=!plan&&!ln;if(!w)mat.cur.opacity=fora?.3:.42;
   G[1].visible=room==='casa'||fl()===1||w;G[2].visible=room==='casa'||fl()===2||w;
   // a escada também aparece quando se olha o andar 2 pelo vazio
   const st=w||room==='casa'||room==='a1'||room==='sala1'||room==='escada'?G[1]:room==='a2'||room==='sala'?G[2]:null;if(st){st.add(stair);stair.position.y=st===G[2]?-F:0}stair.visible=!!st;stair.userData.l.visible=plan;stair.userData.l.position.y=F-.01;
   roof.visible=on.telhado&&!on.sep&&(room==='casa'||w)&&!plan&&mode!=='baixo';roof.children.forEach(o=>o.castShadow=!w);$('tel').style.display=room==='casa'&&!plan&&!w?'':'none';
   floors.forEach(f=>{f.material=w||shown(f.userData.room,f.userData.f)?f.userData.m:mat.off});
+  // de baixo, o piso some para o andar inteiro aparecer
+  [...floors,...chao].forEach(o=>o.visible=mode!=='baixo');
   ceils.forEach(c=>c.visible=w||(mode==='baixo'&&shown(c.userData.room,c.userData.f)));
   furn.forEach(g=>g.visible=(w||shown(g.userData.room,g.userData.f)||(g.userData.room==='sala'&&room==='escada'))&&(on.mov||!!g.userData.fixed)&&mode!=='baixo'&&!(plan&&g.userData.up));
   leaves.forEach(l=>l.visible=(plan||ln)&&(whole()?l.userData.f===fl()||room==='casa':l.userData.rooms.includes(room)));
@@ -704,7 +706,7 @@ const pass=(m,t)=>{fsq.material=m;ren.setRenderTarget(t);ren.render(fsc,fcam)};
 let sn=0,shD=true;const SN=phone?16:40,off0=new THREE.PerspectiveCamera(1,1,.01,.02);off0.position.set(0,900,0);
 // a sombra é sempre a da casa montada por inteiro, mesmo quando uma parede está rebaixada na vista
 function shadow(j){const sv=[],vis=(o,v)=>{sv.push([o,o.visible]);o.visible=v},cs=room==='casa'&&mode!=='andar',rf=fora&&(!cs||(on.telhado&&!on.sep));vis(G[1],fora||fl()===1);vis(G[2],fora||fl()===2);vis(roof,rf);const rc=roof.children.map(o=>o.castShadow);roof.children.forEach(o=>o.castShadow=true);
-  for(const q of walls){sv.push([q.g,q.g.visible]);q.g.visible=true;q.sy=q.g.scale.y;q.g.scale.y=q.y1-q.y0}for(const g of furn)vis(g,on.mov||!!g.userData.fixed);const sp=stair.parent,sy=stair.position.y,sw=stair.visible;stair.visible=true;stair.position.y=sp===G[2]?-F:0;ceils.forEach(c=>vis(c,false));
+  for(const q of walls){sv.push([q.g,q.g.visible]);q.g.visible=true;q.sy=q.g.scale.y;q.g.scale.y=q.y1-q.y0}for(const g of furn)vis(g,mode!=='baixo'&&(on.mov||!!g.userData.fixed));const sp=stair.parent,sy=stair.position.y,sw=stair.visible;stair.visible=true;stair.position.y=sp===G[2]?-F:0;ceils.forEach(c=>vis(c,false));
   const b=sun.target.position;sun.position.copy(SUN);if(j){sun.position.x+=(HAL(j,2)-.5)*(fora?.05:.22);sun.position.y+=(HAL(j,3)-.5)*(fora?.05:.1);sun.position.z+=(HAL(j,5)-.5)*(fora?.05:.22)}sun.position.multiplyScalar(30).add(b);
   ren.shadowMap.needsUpdate=true;ren.setRenderTarget(rtS);ren.render(scene,off0);for(const q of walls)q.g.scale.y=q.sy;for(const[o,v]of sv.reverse())o.visible=v;roof.children.forEach((o,i)=>o.castShadow=rc[i]);stair.visible=sw;stair.position.y=sy}
 const HAL=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
@@ -727,10 +729,10 @@ function photo(){if(dirty>0)sn=0;else sn++;if(shD||sn>0){shadow(sn);shD=false}
   u=fEnd.uniforms;u.c.value=rtC[1].texture;u.ex.value=expo;pass(fEnd,null)}
 const sizeFX=(w,h)=>{const p=ren.getPixelRatio(),W=Math.round(w*p),Hh=Math.round(h*p);rtM.setSize(W,Hh);rtO.setSize(W,Hh);rtC.forEach(t=>t.setSize(W,Hh));rtR.setSize(W>>1,Hh>>1);rtB.forEach(t=>t.setSize(W>>2,Hh>>2))};
 // luz rebatida: um volume por versão, com e sem os móveis soltos
-const VOL={n:[116,51,143],mn:[-8.6,-.3,-.7],st:.12,c:16},vols={};async function luz(pre){if(!VOL||(!gi&&!pre))return;const k=pre||(fora?'fora':on.mov?'estudio':'vazio');if(!vols[k])vols[k]=(async()=>{const r=await fetch('luz-'+k+'.webp');if(!r.ok)throw 0;const b=await createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'}),c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);const I=x.getImageData(0,0,b.width,b.height).data,[nx,ny,nz]=VOL.n,a=new Uint8Array(nx*ny*nz*24),C=CLARO[k];
+const VOL={n:[116,51,143],mn:[-8.6,-.3,-.7],st:.12,c:16},vols={};async function luz(pre){if(!VOL||(!gi&&!pre))return;const k=pre||(fora?'fora':on.mov&&mode!=='baixo'?'estudio':'vazio');if(!vols[k])vols[k]=(async()=>{const r=await fetch('luz-'+k+'.webp');if(!r.ok)throw 0;const b=await createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'}),c=document.createElement('canvas');c.width=b.width;c.height=b.height;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(b,0,0);const I=x.getImageData(0,0,b.width,b.height).data,[nx,ny,nz]=VOL.n,a=new Uint8Array(nx*ny*nz*24),C=CLARO[k];
    for(let d=0;d<6;d++)for(let j=0;j<ny;j++){const t=d*ny+j,tx=(t%VOL.c)*nx,ty=Math.floor(t/VOL.c)*nz;for(let z=0;z<nz;z++){let q=((ty+z)*b.width+tx)*4,o=(((z+d*nz)*ny+j)*nx)*4;for(let i=0;i<nx;i++,q+=4,o+=4){const R=I[q]/255,G_=I[q+1]/255,B=I[q+2]/255,l=(R*R*.3+G_*G_*.59+B*B*.11)*4+1e-4,N=C[0]+(C[1]-C[0])*(1-Math.exp(-l/C[2])),cw=.34*l/(l+.12),h=k_=>N*(1-cw+cw*Math.min(1.6,k_*k_*4/l));a[o]=Math.min(255,Math.sqrt(h(R)/4)*255);a[o+1]=Math.min(255,Math.sqrt(h(G_)/4)*255);a[o+2]=Math.min(255,Math.sqrt(h(B)/4)*255);a[o+3]=255}}}
    const T=new THREE.Data3DTexture(a,nx,ny,nz*6);T.minFilter=T.magFilter=THREE.LinearFilter;T.needsUpdate=true;return{T,a}})();
-  try{const v=await vols[k];if(pre||!gi||k!==(fora?'fora':on.mov?'estudio':'vazio'))return;GI.v.value=v.T;GI.d={a:v.a,n:VOL.n,mn:VOL.mn,st:VOL.st};GI.mn.value.set(...VOL.mn);GI.n.value.set(...VOL.n);GI.sz.value.set(...VOL.n).multiplyScalar(VOL.st);GI.on.value=gi?1:0;amb.intensity=GI.on.value?0:amb.intensity;kick(10)}catch(e){}}
+  try{const v=await vols[k];if(pre||!gi||k!==(fora?'fora':on.mov&&mode!=='baixo'?'estudio':'vazio'))return;GI.v.value=v.T;GI.d={a:v.a,n:VOL.n,mn:VOL.mn,st:VOL.st};GI.mn.value.set(...VOL.mn);GI.n.value.set(...VOL.n);GI.sz.value.set(...VOL.n).multiplyScalar(VOL.st);GI.on.value=gi?1:0;amb.intensity=GI.on.value?0:amb.intensity;kick(10)}catch(e){}}
 // clareia: nenhum canto fica abaixo do piso mínimo de luz e o tom é quase neutro
 const CLARO={fora:[.62,1.1,.3],estudio:[.55,1.06,.6],vazio:[.55,1.06,.6]};
 
