@@ -3,8 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Casa em 3D</title>
-<meta name="robots" content="noindex,nofollow">
+<title>Casa em 3D</title><meta name="robots" content="noindex,nofollow">
 <meta name="claude:search" content="Maquete 3D realista e navegável de uma casa de dois andares, com luz natural e materiais de render de arquitetura. Escolha a casa inteira, um andar ou um ambiente, troque a vista (perspectiva, de cima, de frente, de baixo, só traços, planta baixa com cotas), caminhe por dentro subindo a escada, ligue ou desligue móveis e decoração e meça distâncias.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -580,9 +579,9 @@ const ESCP=[["boucle",0,0,88944,0,545724],["base",0,88944,25036,545724,147360],[
   // parede da mesa e da TV, com o arco
   pl(gw[3],S([-3.285,0],[xD,0],[xD,HT],[-3.285,HT]),AR,6.9515,1);{const s=new THREE.Shape();s.moveTo(-1.3,0);s.lineTo(-1.3,1.4);s.absarc(-.45,1.4,.85,Math.PI,0,true);s.lineTo(.4,0);s.closePath();pl(gw[3],s,CI,6.9522,1,1)}
   // lado da porta e do guarda-roupa
-  {const s=S([-9.56,0],[-7.853,0],[-7.853,2.113],[-7.042,2.113],[-7.042,0],[-6.942,0],[-6.942,HT],[-9.56,HT]),m=pl(g,s,AR,0,-1);m.rotation.y=Math.PI/2;m.position.x=1.5078}
+  {const s=S([-9.56,0],[-7.853,0],[-7.853,2.113],[-7.042,2.113],[-7.042,0],[-6.942,0],[-6.942,HT],[-9.56,HT]),m=pl(g,s,AR,0,-1);m.rotation.y=Math.PI/2;m.position.x=1.5078;escG.w.push([m,walls.filter(q=>q.f===2&&q.rooms.includes('video')&&Math.abs(q.c[0]-1.57)<.12&&q.y1-q.y0>2)])}
   // faixa alta na curva das janelas: contorna cada vão
-  {const J=[[7.458,7.832],[8.108,8.482],[8.758,9.112]],P=[],N=[],I=[];const em=z=>{let i=1;while(i<cv.length-1&&cv[i][1]<z)i++;const a=cv[i-1],b=cv[i],k=(z-a[1])/(b[1]-a[1]);return a[0]+(b[0]-a[0])*k},Zs=[...cv.map(q=>q[1]),...J.flat()].sort((a,b)=>a-b);for(let i=0;i<Zs.length-1;i++){const z0=Zs[i],z1=Zs[i+1];if(z1-z0<1e-5)continue;const zm=(z0+z1)/2,y=J.some(j=>zm>j[0]&&zm<j[1])?2.4405:yb,x0=em(z0),x1=em(z1),l=Math.hypot(x1-x0,z1-z0),k=P.length/3;for(const[x,z]of[[x0,z0],[x1,z1]]){P.push(x,y,z,x,HT,z);N.push((z1-z0)/l,0,-(x1-x0)/l,(z1-z0)/l,0,-(x1-x0)/l)}I.push(k,k+2,k+1,k+1,k+2,k+3)}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));q.setIndex(I);const m=new THREE.Mesh(q,NO);m.receiveShadow=true;m.raycast=()=>{};g.add(m);escG.m.push(m)}
+  {const J=[[7.458,7.832],[8.108,8.482],[8.758,9.112]],P=[],N=[],I=[];const em=z=>{let i=1;while(i<cv.length-1&&cv[i][1]<z)i++;const a=cv[i-1],b=cv[i],k=(z-a[1])/(b[1]-a[1]);return a[0]+(b[0]-a[0])*k},Zs=[...cv.map(q=>q[1]),...J.flat()].sort((a,b)=>a-b);for(let i=0;i<Zs.length-1;i++){const z0=Zs[i],z1=Zs[i+1];if(z1-z0<1e-5)continue;const zm=(z0+z1)/2,y=J.some(j=>zm>j[0]&&zm<j[1])?2.4405:yb,x0=em(z0),x1=em(z1),l=Math.hypot(x1-x0,z1-z0),k=P.length/3;for(const[x,z]of[[x0,z0],[x1,z1]]){P.push(x,y,z,x,HT,z);N.push((z1-z0)/l,0,-(x1-x0)/l,(z1-z0)/l,0,-(x1-x0)/l)}I.push(k,k+2,k+1,k+1,k+2,k+3)}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));q.setIndex(I);const m=new THREE.Mesh(q,NO);m.receiveShadow=true;m.raycast=()=>{};g.add(m);escG.m.push(m);escG.w.push([m,walls.filter(q=>q.f===2&&q.kind==='w'&&q.rooms.includes('video')&&q.c[0]<-2.9&&q.c[1]>7&&q.c[1]<9.5&&q.y1-q.y0>1.9)])}
   // teto: moldura larga em noz-moscada com o canto arredondado e o centro claro
   {const b=.42,R=.75,zi=9.56-b,s=new THREE.Shape(),t=new THREE.Shape(),inn=cv.filter(c=>c[1]<zi-R).map(([x,z])=>[x+b,z]),l=inn[inn.length-1];s.moveTo(xD,9.56);cv.slice().reverse().forEach(([x,z])=>s.lineTo(x,z));inn.forEach(([x,z])=>s.lineTo(x,z));s.quadraticCurveTo(l[0]+.02,zi,l[0]+R,zi);s.lineTo(xD,zi);s.closePath();t.moveTo(xD,zi);t.lineTo(l[0]+R,zi);t.quadraticCurveTo(l[0]+.02,zi,l[0],l[1]);inn.slice().reverse().forEach(([x,z])=>t.lineTo(x,z));t.lineTo(xD,6.94);t.closePath();for(const[k,c]of[[s,NO],[t,CL]]){const m=pl(lu,k,c,0,-1);escG.m.pop();(escG.tp=escG.tp||[]).push(m);m.rotation.x=Math.PI/2;m.position.set(0,2.5885,0);const n=m.geometry.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,0,1);const x=m.geometry.index.array;for(let i=0;i<x.length;i+=3){const w=x[i];x[i]=x[i+1];x[i+1]=w}}}}
  (async()=>{const[B,L,W,K]=await Promise.all([px('esc-malha.webp'),px('esc-luz.webp'),px('esc-paredes.webp',1),px('esc-tecido2.webp')]);
@@ -645,11 +644,11 @@ function sync(){const d=pctl.target.clone().sub(pcam.position);rig.D=rig.d=Math.
 // contorno do que está selecionado; k encolhe o contorno em direção ao centro, então de longe a casa fica centralizada e de perto dá para ir até as bordas
 const contorno=()=>room==='casa'||room==='a1'?[outline,R.jardim.poly,R.acesso.poly]:room==='a2'?[outline]:[R[room].poly];
 function prende(x,z,cx,cz,k){let u=cx+(x-cx)/k,w=cz+(z-cz)/k,b=1e9,q=null;for(const p of contorno()){if(inside(p,u,w))return[x,z];for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[j],e=p[i],dx=e[0]-a[0],dz=e[1]-a[1],t=Math.max(0,Math.min(1,((u-a[0])*dx+(w-a[1])*dz)/(dx*dx+dz*dz||1))),X_=a[0]+dx*t,Z_=a[1]+dz*t,d=Math.hypot(X_-u,Z_-w);if(d<b){b=d;q=[X_,Z_]}}}return[cx+(q[0]-cx)*k,cz+(q[1]-cz)*k]}
-const cerca=(n,a,b)=>Math.max(a,Math.min(b,n));
+const LONGE=()=>room==='casa'?1.5:1.9,cerca=(n,a,b)=>Math.max(a,Math.min(b,n));
 function limites(){const[P,c]=pose(),y=baseY(),D=P.distanceTo(c);return{c,D,y0:y,y1:y+(room==='casa'?F+H+gap:H)}}
 // vista de cima, a casa inteira com o terreno ocupa mais tela: a câmera recua um pouco enquanto sobe
 const abre=t=>room==='casa'?1+.35*Math.max(0,Math.sin(-t)):1;
-function guard(){const L=limites();rig.D=cerca(rig.D,.9,L.D*1.25*abre(rig.T));const k=cerca(1.2-rig.D/L.D/abre(rig.T),.12,1),[x,z]=prende(rig.C.x,rig.C.z,L.c.x,L.c.z,k);rig.C.set(x,cerca(rig.C.y,L.c.y+(L.y0-L.c.y)*k,L.c.y+(L.y1-L.c.y)*k),z);
+function guard(){const L=limites();rig.D=cerca(rig.D,.9,L.D*LONGE()*abre(rig.T));const k=Math.max(cerca(1.2-rig.D/L.D/abre(rig.T),.12,1),rig.k||0),[x,z]=prende(rig.C.x,rig.C.z,L.c.x,L.c.z,k);rig.C.set(x,cerca(rig.C.y,L.c.y+(L.y0-L.c.y)*k,L.c.y+(L.y1-L.c.y)*k),z);
   rig.T=mode==='baixo'?cerca(rig.T,.55,1.5):cerca(rig.T,-1.5707,room==='casa'||mode==='frente'?1.45:-.32);const lo=mode==='baixo'?-99:baseY()+(whole()?.25:.12),m=(rig.C.y-lo)/rig.D;if(m<1)rig.T=Math.min(rig.T,Math.asin(Math.max(-1,m)));rig.P.copy(rig.C).addScaledVector(fwd(rig.Y,rig.T),-rig.D)}
 function rigStep(dt){const k=still?1:1-Math.exp(-dt*22),y=rig.Y-rig.yaw,e=rig.c.distanceToSquared(rig.C)+(rig.D-rig.d)**2+y*y+(rig.T-rig.pit)**2;if(e<1e-9)return;
   if(e<2e-7){rig.c.copy(rig.C);rig.d=rig.D;rig.yaw=rig.Y;rig.pit=rig.T}else{rig.c.lerp(rig.C,k);rig.d+=(rig.D-rig.d)*k;rig.yaw+=y*k;rig.pit+=(rig.T-rig.pit)*k}
@@ -667,9 +666,9 @@ function guardO(){const b=R[room].b,x=(b[0]+b[2])/2,z=(b[1]+b[3])/2,q=prende(oca
 // aproxima na direção do ponto apontado; se ele estiver fora da casa, vai para o ponto mais próximo dela
 function dolly(f,pt){const c=cam===ocam?ocam.position:rig.C,b=R[room].b,[x,z]=prende(pt.x,pt.z,(b[0]+b[2])/2,(b[1]+b[3])/2,1);
   if(cam===ocam){const n=cerca(ocam.zoom/f,.8,14),q=1-ocam.zoom/n;c.x+=(x-c.x)*q;c.z+=(z-c.z)*q;ocam.zoom=n;guardO();return}
-  const n=cerca(rig.D*f,.9,limites().D*1.25*abre(rig.T)),q=1-n/rig.D;c.lerp(V3(x,pt.y,z),q);rig.D=n;guard()}
+  const n=cerca(rig.D*f,.9,limites().D*LONGE()*abre(rig.T)),q=1-n/rig.D;{const k0=cerca(1.2-n/limites().D/abre(rig.T),.12,1);rig.k=f<1?1:k0+((rig.k||k0)-k0)*Math.min(1,Math.pow(1/f,3))}c.lerp(V3(x,pt.y,z),q);rig.D=n;guard();if(f<1&&!anim&&['3d','cima','frente'].includes(mode)&&Math.min(rig.D,rig.P.distanceTo(pt))<(room==='casa'?2.8:2))entra(pt)}
 const VW={'3d':'Perspectiva',cima:'De cima',frente:'De frente',baixo:'De baixo',tracos:'Só traços',planta:'Planta baixa',andar:'Caminhar'};
-const HT={'3d':'Arraste para deslizar, role para aproximar, use o botão direito para girar. Dois cliques levam você para dentro.',cima:'Arraste para deslizar. O botão direito gira.',frente:'A parede entre você e o ambiente baixa sozinha.',baixo:'O andar visto por baixo, sem o piso. Arraste para girar.',tracos:'Só as linhas. Arraste para girar.',planta:'Em laranja, com ≈, medidas deduzidas.',andar:'Arraste para olhar em volta. Clique no chão para ir até lá, ou role para andar.'};
+const HT={'3d':'Arraste para deslizar, use o botão direito para girar. Role em direção a uma janela para entrar na casa.',cima:'Arraste para deslizar. O botão direito gira.',frente:'A parede entre você e o ambiente baixa sozinha.',baixo:'O andar visto por baixo, sem o piso. Arraste para girar.',tracos:'Só as linhas. Arraste para girar.',planta:'Em laranja, com ≈, medidas deduzidas.',andar:'Arraste para olhar em volta. Role para avançar e passar por portas e janelas. Role para trás para abrir a vista e, no fim, sair da casa.'};
 let room='casa',mode='3d',anim=null,cam=pcam,dirty=60,gap=0;const on={mov:true,nomes:false,medir:false,sep:false,telhado:true},keys={};
 const kick=(n=8)=>{dirty=Math.max(dirty,n)};
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -681,13 +680,13 @@ function pose(){const[x0,z0,x1,z1]=R[room].b,w=x1-x0,d=z1-z0,cx=(x0+x1)/2,cz=(z0
   if(mode==='cima')return go(0,1.45);if(mode==='frente')return go(room==='video'?Math.PI:0,.16,.95);if(mode==='baixo'){c.y=y+1.5;return go(whole()?-.5:-.35,-1.12,whole()?1.02:1.1)}
   return go(room==='varanda'?-1.2:whole()?-.62:-.42,room==='casa'?.2:whole()?1.04:1.1)}
 function fly(P,T){if(still){pcam.position.copy(P);pctl.target.copy(T);pcam.lookAt(T);sync();anim=null;kick();return}anim={p0:pcam.position.clone().sub(pctl.target),t0:pctl.target.clone(),p1:P.clone().sub(T),t1:T.clone(),k:0};anim.s0=new THREE.Spherical().setFromVector3(anim.p0);anim.s1=new THREE.Spherical().setFromVector3(anim.p1);let q=anim.s1.theta-anim.s0.theta;while(q>Math.PI)q-=2*Math.PI;while(q<-Math.PI)q+=2*Math.PI;anim.q=q}
-function frame(){kick(60);if(mode==='andar')return enter();
+function frame(){kick(60);rig.k=0;if(mode==='andar')return enter();
   if(mode==='planta'){const[x0,z0,x1,z1]=R[room].b,cx=(x0+x1)/2,cz=(z0+z1)/2;ocam.position.set(cx,30,cz);ocam.zoom=1;ocam.userData.b=[x1-x0+.7,z1-z0+(whole()?2.4:1.6)];size();return}
   rig.F=limites().D;fly(...pose())}
 
 // ---------- caminhar
-const me={x:0,z:0,y:0,yaw:0,pitch:-.05,goal:null},EYE=1.6;
-function enter(){let w=R[room].w;if(!w){room=fl()===1?'sala1':'quarto';w=R[room].w}Object.assign(me,{x:w[0],z:w[1],y:R[room].f===2?F:0,yaw:w[2],pitch:-.12,goal:null})}
+const me={x:0,z:0,y:0,yaw:0,pitch:-.05,goal:null,lens:1,ls:1,bk:0,bs:0,pf:0,near:.08},EYE=1.6;const solta=()=>Object.assign(me,{cx:me.x,cz:me.z,lens:1,ls:1,bk:0,bs:0,pf:0});
+function enter(){let w=R[room].w;if(!w){room=fl()===1?'sala1':'quarto';w=R[room].w}Object.assign(me,{x:w[0],z:w[1],y:R[room].f===2?F:0,yaw:w[2],pitch:-.12,goal:null});solta()}
 const inside=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c};
 const cl=[];for(let i=0;i<=60;i++){const j=15*i/60;cl.push([...off(sAt(j),IN+WD/2),j])}
 function stairH(x,z){let b=9,j=0;for(const c of cl){const d=Math.hypot(c[0]-x,c[1]-z);if(d<b){b=d;j=c[2]}}return b<.47?Math.max(.02,Math.min(1,(j+.7)/15.7))*F:null}
@@ -701,11 +700,13 @@ function where(){const f=me.y>F*.6?2:1;for(const[k,r]of Object.entries(R))if(r.p
 function walk(dt){let f=(keys.w||keys.arrowup?1:0)-(keys.s||keys.arrowdown?1:0),s=(keys.d?1:0)-(keys.a?1:0);const t=(keys.q||keys.arrowleft?1:0)-(keys.e||keys.arrowright?1:0);
   if(t){me.yaw+=t*dt*1.7;kick()}
   const v=dt*1.9,fx=-Math.sin(me.yaw),fz=-Math.cos(me.yaw);
-  if(f||s){me.goal=null;const n=Math.hypot(f,s);step((fx*f-fz*s)*v/n,(fz*f+fx*s)*v/n);kick()}
+  if(f||s){me.goal=null;if(f>0)me.bk=0;const n=Math.hypot(f,s);step((fx*f-fz*s)*v/n,(fz*f+fx*s)*v/n);kick()}
   else if(me.goal){const dx=me.goal[0]-me.x,dz=me.goal[1]-me.z,d=Math.hypot(dx,dz);const vv=dt*Math.min(4.2,Math.max(1.1,d*2.6));if(d<.04||!step(dx/d*Math.min(vv,d),dz/d*Math.min(vv,d)))me.goal=null;kick()}
   const y=me.y+EYE,e=me.ey===undefined||Math.abs(me.ey-y)>1.5?y:me.ey+(y-me.ey)*Math.min(1,dt*10);if(Math.abs(e-y)>.002)kick();me.ey=e;
-  pcam.position.set(me.x,e,me.z);pcam.rotation.set(me.pitch,me.yaw,0,'YXZ');
-  if(voo){voo.k=Math.min(1,voo.k+dt/1.3);const e=voo.k*voo.k*(3-2*voo.k);pcam.quaternion.setFromEuler(pcam.rotation);const q1=pcam.quaternion.clone(),p1=pcam.position.clone();pcam.position.lerpVectors(voo.p0,p1,e);{const sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};if(!voo.qa)voo.qa=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(voo.p0,p1,new THREE.Vector3(0,1,0)));pcam.quaternion.slerpQuaternions(voo.q0,voo.qa,sm(voo.k*2.5)).slerp(q1,sm((voo.k-.5)*2))}pcam.fov=voo.f0+(wfov()-voo.f0)*e;pcam.updateProjectionMatrix();kick(12);if(voo.k>=1)voo=null;forro()}
+  {const z=(keys['+']||keys['=']?1:0)-(keys['-']?1:0);if(z)avanca(z*dt*2.6);const a=still?1:1-Math.exp(-dt*13),r=Math.abs(me.x-me.cx)+Math.abs(me.z-me.cz)+Math.abs(me.bk-me.bs)+Math.abs(me.lens-me.ls);me.cx+=(me.x-me.cx)*a;me.cz+=(me.z-me.cz)*a;me.bs+=(me.bk-me.bs)*a;me.ls+=(me.lens-me.ls)*a;if(r>.002)kick();else{me.cx=me.x;me.cz=me.z;me.bs=me.bk;me.ls=me.lens}}
+  const D_=fwd(me.yaw,me.pitch);pcam.position.set(me.cx-D_.x*me.bs,me.bs>.001?cerca(e-D_.y*me.bs,me.y+.7,me.y+2.38):e,me.cz-D_.z*me.bs);pcam.rotation.set(me.pitch,me.yaw,0,'YXZ');recorte();
+  {const v=wfov()*me.ls;if(!voo&&(Math.abs(pcam.fov-v)>.01||pcam.near!==me.near)){pcam.fov=v;pcam.near=me.near;pcam.updateProjectionMatrix();kick()}}
+  if(voo){voo.k=Math.min(1,voo.k+dt/(voo.r||1.3));const e=voo.k*voo.k*(3-2*voo.k);pcam.quaternion.setFromEuler(pcam.rotation);const q1=pcam.quaternion.clone(),p1=pcam.position.clone();if(voo.m){const u=1-e,m=voo.m;pcam.position.set(0,0,0).addScaledVector(voo.p0,u*u-u*e).addScaledVector(m,4*u*e).addScaledVector(p1,e*e-u*e)}else pcam.position.lerpVectors(voo.p0,p1,e);if(voo.reta)pcam.quaternion.slerpQuaternions(voo.q0,q1,e);else{const sm=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v)};if(!voo.qa)voo.qa=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(voo.p0,p1,new THREE.Vector3(0,1,0)));pcam.quaternion.slerpQuaternions(voo.q0,voo.qa,sm(voo.k*2.5)).slerp(q1,sm((voo.k-.5)*2))}pcam.fov=voo.f0+(wfov()*me.ls-voo.f0)*e;pcam.updateProjectionMatrix();kick(12);if(voo.k>=1)voo=null;forro()}
   const oq=inside(outline,me.x,me.z)?.08:.3;if(mat.cur.opacity!==oq){mat.cur.opacity=oq;kick()}
   const k=where();if(k!==room){room=k;ui()}}
 
@@ -732,9 +733,9 @@ function ui(){document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('a
   $('sep').style.display=room==='casa'&&!['planta','andar'].includes(mode)?'':'none';$('pad').style.display=mode==='andar'?'grid':'none';
   kick(30)}
 let hintT;
-let gi=true,fora=true;function apply(){const plan=mode==='planta',w=mode==='andar',ln=mode==='tracos';if(plan&&room==='casa')room='a2';
+let gi=true,fora=true;function apply(){devolve();const plan=mode==='planta',w=mode==='andar',ln=mode==='tracos';if(plan&&room==='casa')room='a2';
   if(w)enter();ui();$('hint').textContent=on.medir?'Clique em dois pontos do piso para medir a distância.':HT[mode];$('hint').style.opacity=1;clearTimeout(hintT);if(!on.medir)hintT=setTimeout(()=>$('hint').style.opacity=0,7000);
-  if(!w)anel.visible=false;cam=plan?ocam:pcam;octl.enabled=plan;pctl.enabled=!plan&&!w;if(w)me.lens=1;pcam.fov=w?wfov():34;pcam.near=w?.08:.5;pcam.updateProjectionMatrix();
+  if(!w)anel.visible=false;cam=plan?ocam:pcam;octl.enabled=plan;pctl.enabled=!plan&&!w;pcam.fov=w?wfov():34;pcam.near=w?.08:.5;pcam.updateProjectionMatrix();
   
   for(const m of surf)m.visible=!ln;lines.forEach(l=>l.visible=ln);sun.castShadow=!plan;ground.visible=!plan&&!ln&&mode!=='baixo'&&(fl()!==2||w);
   gi=!plan&&!ln;GI.on.value=gi&&GI.v.value?1:0;fora=gi&&(w||room==='casa');sun.intensity=gi?(w?2.2:fora?3.8:1.05):2.6;sun.color.set(fora?0xfff0dc:0xfffaf4);scene.environment=ENV[+fora];skyM.uniforms.cl.value=1;sky.visible=gi&&(w||room==='casa');ground.children[2].visible=fora;fadeR.value=sky.visible?58:22;amb.intensity=gi?1.2:2.6;GI.on.value=0;SUN.copy(KEY[+fora]);GI.A.value.set(...(fora?[.66,.65,.63]:[.72,.72,.72]));GI.B.value.set(...(fora?[.98,1.03,1.12]:[1.06,1.06,1.06]));mat.spot.emissiveIntensity=fora?9:2.5;mat.glass.opacity=fora?.1:.16;mat.wall.color.set(plan?0x1c1e20:0xf6f5f2);mat.ext.color.set(plan?0x0c0d0e:0xcdbcb3);mat.base.visible=!plan&&!ln;if(!w)mat.cur.opacity=fora?.3:.42;
@@ -753,18 +754,54 @@ let gi=true,fora=true;function apply(){const plan=mode==='planta',w=mode==='anda
   for(const[k,o]of Object.entries(labels))o.visible=on.nomes&&!w&&!on.medir&&whole()&&room!=='casa'&&R[k].f===fl();
   cut=true;shD=true;luz()}
 function go(r){if(!R[r])return;if(mode==='andar'&&r==='casa')mode='3d';if(mode==='planta'&&r==='casa')r='a2';if(mode==='andar'&&!R[r].w)r=R[r].f===1?'sala1':'quarto';room=r;clearM();apply();frame();}
-function view(m){if(m==='andar'&&mode!=='andar'&&mode!=='planta')return descer(R[room].w?room:fl()===1||room==='casa'?'sala1':'quarto');const was=mode;mode=m;if(m==='baixo'&&room==='casa')room='a2';if(was==='andar'&&m!=='andar'){pcam.rotation.set(0,0,0);pctl.target.set(me.x-Math.sin(me.yaw),me.y+1,me.z-Math.cos(me.yaw))}clearM();apply();frame();if(m==='3d'&&was!=='3d')kick(60)}
+function view(m){if(m==='andar'&&mode!=='andar'&&mode!=='planta')return descer(R[room].w?room:fl()===1||room==='casa'?'sala1':'quarto');const was=mode,f0=was==='andar'?pcam.fov:0;mode=m;if(m==='baixo'&&room==='casa')room='a2';if(was==='andar'&&m!=='andar'){pcam.rotation.set(0,0,0);pctl.target.set(me.x-Math.sin(me.yaw),me.y+1,me.z-Math.cos(me.yaw))}clearM();apply();frame();if(f0&&anim&&cam===pcam){anim.f0=f0;pcam.fov=f0;pcam.updateProjectionMatrix()}if(m==='3d'&&was!=='3d')kick(60)}
 $('views').innerHTML=Object.entries(VW).map(([k,n])=>`<button data-m="${k}">${n}</button>`).join('');
-document.addEventListener('click',e=>{const t=e.target.closest('[data-r],[data-m],[data-t]');if(!t)return;if(t.dataset.r)go(t.dataset.r);else if(t.dataset.m)view(t.dataset.m);else{const k=t.dataset.t;on[k]=!on[k];if(k==='medir'){clearM();if(on.medir&&mode==='andar'){mode='planta';apply();frame()}}apply();if(k==='sep')frame()}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-r],[data-m],[data-t]');if(!t)return;if(t.dataset.r)go(t.dataset.r);else if(t.dataset.m)view(t.dataset.m);else{const k=t.dataset.t;on[k]=!on[k];if(k==='medir'){clearM();if(on.medir&&mode==='andar'){mode='planta';apply();frame()}}const eu={...me};apply();if(mode==='andar')Object.assign(me,eu);if(k==='sep')frame()}});
 $('ch').onclick=()=>{const o=$('side').hidden;$('side').hidden=!o;$('card').classList.toggle('open',o);$('ch').setAttribute('aria-expanded',o)};
 // entra na casa com um voo contínuo, sem corte
 let voo=null;
 // na descida, telhado, forro e andar de cima saem da frente até a câmera passar por eles
 function forro(){const up=!!voo&&pcam.position.y>me.y+H-.12;roof.visible=on.telhado&&!on.sep&&!up;for(const c of ceils)c.visible=!up;if(me.y<F-.5)G[2].visible=!up}
-function descer(k,f,x,z){const p0=pcam.position.clone(),q0=pcam.quaternion.clone(),f0=pcam.fov;room=R[k].w?k:room;mode='andar';clearM();apply();if(x!==undefined){me.y=f===2?F:0;me.x=x;me.z=z;step(0,0);const b=R[k].b;let d=[(b[0]+b[2])/2-x,(b[1]+b[3])/2-z];if(Math.hypot(...d)<.5)d=[-Math.sin(rig.Y),-Math.cos(rig.Y)];me.yaw=Math.atan2(-d[0],-d[1]);me.pitch=-.12;me.ey=undefined}if(!still){voo={p0,q0,f0,k:0};forro()}kick(80)}
+function descer(k,f,x,z,dir,pt){const p0=pcam.position.clone(),q0=pcam.quaternion.clone(),f0=pcam.fov;room=R[k].w?k:room;mode='andar';clearM();apply();if(x!==undefined){me.y=f===2?F:0;me.x=x;me.z=z;step(0,0);const b=R[k].b;let d=[(b[0]+b[2])/2-x,(b[1]+b[3])/2-z];if(Math.hypot(...d)<.5)d=[-Math.sin(rig.Y),-Math.cos(rig.Y)];if(dir&&Math.hypot(dir.x,dir.z)>.6)d=[dir.x,dir.z];me.yaw=Math.atan2(-d[0],-d[1]);me.pitch=-.12;me.ey=undefined;solta()}if(!still){voo={p0,q0,f0,k:0,m:dir&&Math.abs(dir.y)<.75?pt:null};forro()}kick(80)}
+// zoom contínuo: de fora para dentro, de um cômodo para outro e de volta para fora
+const ABERTO=['jardim','acesso','patio','varanda','gar'];let trava=0,travaS=0,recT=[];
+const comodo=(x,z,f)=>{for(const[k,r]of Object.entries(R))if(r.poly&&r.w&&r.f===f&&inside(r.poly,x,z))return k;return null};
+// lugar em que dá para ficar em pé, sem encostar em parede ou móvel
+function livre(x,z,f){const o=[me.x,me.y,me.z];if(f===2?inside(voidP,x,z):stairH(x,z)!==null)return null;me.x=x;me.z=z;me.y=f===2?F:0;step(0,0);const r=[me.x,me.z];[me.x,me.y,me.z]=o;return Math.hypot(r[0]-x,r[1]-z)<.2&&comodo(r[0],r[1],f)?r:null}
+function entra(pt){const P=rig.P,d=pt.clone().sub(P);if(d.length()<.05)d.copy(fwd(rig.Y,rig.T));d.normalize();const inc=Math.abs(d.y)<.75;
+  for(let t=inc?.85:.05;t<8;t+=.1){const q=pt.clone().addScaledVector(d,t),y=q.y,f=y>F+gap+H+.02?0:y>F+gap-.05?2:y>-.7&&y<H+.1?1:y<-.7?-1:0;if(f<0)break;if(!f||(fl()&&f!==fl()))continue;const l=livre(q.x,q.z,f);if(!l)continue;
+    trava=travaS=performance.now();descer(comodo(l[0],l[1],f),f,l[0],l[1],d,pt);return true}
+  if(pt.y>F+.3){let b=2.6,m=null;for(const k in R){const o=R[k];if(o.f!==2||!o.poly||(fl()&&fl()!==2))continue;const c=[(o.b[0]+o.b[2])/2,(o.b[1]+o.b[3])/2];for(let u=.15;u<=1;u+=.17){const l=livre(pt.x+(c[0]-pt.x)*u,pt.z+(c[1]-pt.z)*u,2);if(!l)continue;const D=Math.hypot(l[0]-pt.x,l[1]-pt.z);if(D<b){b=D;m=l}}}if(m){trava=travaS=performance.now();descer(comodo(m[0],m[1],2),2,m[0],m[1],d,pt);return true}}
+  return false}
+function atravessa(dx,dz){const f=me.y>F*.5?2:1;for(let t=.35;t<3.4;t+=.1){const l=livre(me.x+dx*t,me.z+dz*t,f);if(!l||Math.hypot(l[0]-me.x,l[1]-me.z)<.3)continue;trava=travaS=performance.now();const v={p0:pcam.position.clone(),q0:pcam.quaternion.clone(),f0:pcam.fov,k:0,r:.75,reta:1};me.x=l[0];me.z=l[1];solta();if(!still)voo=v;kick(60);return true}return false}
+function sai(){const p=pcam.position.clone(),f0=pcam.fov,y=me.yaw;trava=travaS=performance.now();mode='3d';room='casa';rig.k=0;solta();clearM();apply();const[P,c]=pose(),D=P.distanceTo(c);pcam.position.copy(p);pctl.target.copy(p).addScaledVector(fwd(y,-.2),2.5);sync();rig.F=limites().D;fly(c.clone().addScaledVector(fwd(y,-.3),-D),c);if(anim){anim.f0=f0;pcam.fov=f0;pcam.updateProjectionMatrix()}kick(80)}
+// m em metros: positivo avança na direção (dx,dz), negativo recua
+function avanca(m,dx=-Math.sin(me.yaw),dz=-Math.cos(me.yaw)){if(voo||mode!=='andar')return;me.goal=null;kick();if(me.pd!==Math.sign(m)){me.pd=Math.sign(m);me.pf=0}
+  const n=Math.abs(m),anda=(x,z)=>{const o=[me.x,me.y,me.z];const c=Math.ceil(n/.07);for(let i=0;i<c;i++){step(x*n/c,z*n/c);if(m<0&&!ABERTO.includes(room)&&!inside(R[room].poly,me.x,me.z)){[me.x,me.y,me.z]=o;return false}}if((me.x-o[0])*x+(me.z-o[2])*z>n*.35)return true;[me.x,me.y,me.z]=o;return false};
+  if(m<0){if(me.lens<1){me.lens=Math.min(1,me.lens*Math.exp(n*.8));return}if(!me.bk&&anda(Math.sin(me.yaw),Math.cos(me.yaw)))return;const ab=ABERTO.includes(room);if(!ab&&me.bk<BK()){me.bk=Math.min(BK(),me.bk+n);return}me.pf+=n;if(me.pf>.9)sai();return}
+  if(me.bk>0){me.bk=Math.max(0,me.bk-n);return}if(me.lens>=1&&anda(dx,dz)){me.pf=0;return}
+  if(me.lens>.6){me.lens=Math.max(.6,me.lens*Math.exp(-n*.8));return}me.pf+=n;if(me.pf>.35){me.pf=0;if(!atravessa(dx,dz))me.lens=Math.max(.35,me.lens*Math.exp(-n*.8))}}
+const BK=()=>{const b=R[room].b;return cerca(Math.max(b[2]-b[0],b[3]-b[1])*.75,2,4.2)};
+// com a câmera atrás da parede, o que fica entre ela e o cômodo sai da frente
+function recorte(){recT=[];me.near=.08;const p=R[room].poly;if(me.bs<.04||!p)return;const c=pcam.position,D=fwd(me.yaw,0);let nr=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[j],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.01)continue;let nx=(b[1]-a[1])/L,nz=-(b[0]-a[0])/L;if(!inside(p,(a[0]+b[0])/2+nx*.03,(a[1]+b[1])/2+nz*.03)){nx=-nx;nz=-nz}const d=(c.x-a[0])*nx+(c.z-a[1])*nz,o=d<.2;recT.push({a,b,nx,nz,o});if(o){const v=D.x*nx+D.z*nz;if(v>.25){const t=-d/v,x=c.x+D.x*t,z=c.z+D.z*t,u=((x-a[0])*(b[0]-a[0])+(z-a[1])*(b[1]-a[1]))/L/L;if(u>-.05&&u<1.05){let h=.1;for(const q of altura(room)){const w=[[q[0],q[1]],[q[2],q[1]],[q[0],q[3]],[q[2],q[3]]].map(c=>(c[0]-a[0])*nx+(c[1]-a[1])*nz),m=Math.min(...w),M_=Math.max(...w);if(m<.3&&M_<1)h=Math.max(h,M_+.03)}if(h>.1)h+=1.6*Math.sin(Math.max(0,-me.pitch));nr=Math.max(nr,t+h)}}}}
+  if(!recT.some(e=>e.o))recT=[];else me.near=Math.max(.08,Math.min(nr,me.bs+1))}
+const fora_=(x,z)=>recT.some(e=>e.o&&(x-e.a[0])*e.nx+(z-e.a[1])*e.nz<-.04);
+const EXT=['jardim','acesso'],paredes=new Set();
+// recuado, fica só o cômodo; do resto, apenas o jardim que se vê pelas janelas
+function some(q){if(!recT.length||!q.c)return false;const[x,z]=q.c;if(!q.rooms.includes(room)||(q.f!==(me.y>F*.5?2:1)))return !q.rooms.every(k=>EXT.includes(k))||fora_(x,z);let b=9,m=null;for(const e of recT){const vx=e.b[0]-e.a[0],vz=e.b[1]-e.a[1],u=cerca(((x-e.a[0])*vx+(z-e.a[1])*vz)/(vx*vx+vz*vz),0,1),d=Math.hypot(e.a[0]+vx*u-x,e.a[1]+vz*u-z);if(d<b-.001||(d<b+.001&&e.o)){b=d;m=e}}return m.o}
+const sumidos=new Map(),devolve=()=>{for(const[o,v]of sumidos)o.visible=v;sumidos.clear()};
+function isola(){if(!recT.length||mode!=='andar'){if(sumidos.size){devolve();kick(4)}return}if(!paredes.size)walls.forEach(q=>paredes.add(q.g));
+  for(const g of[G[1],G[2]])for(const o of g.children){if(paredes.has(o)||sumidos.has(o))continue;const k=o.userData.room;if(k===room||(!k&&(o.userData.rooms||[]).includes(room))||EXT.includes(k)||(o===stair&&['sala1','escada','sala'].includes(room)))continue;sumidos.set(o,o.visible);o.visible=false;kick(4)}}
+// móveis altos encostados na parede por onde a câmera recua também saem da frente
+const altos={};function altura(k){if(altos[k])return altos[k];const l=k==='video'?[[.92,8.05,1.51,9.55]]:[],b=new THREE.Box3(),f=R[k].f===2?F:0;for(const g of furn)if(g.userData.room===k&&!g.userData.deco)g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;b.setFromObject(o);if(b.max.y-f>1.75&&b.max.y-b.min.y>.5)l.push([b.min.x,b.min.z,b.max.x,b.max.z])});return altos[k]=l}
+function vista(p,x,z,y){const dx=-Math.sin(y),dz=-Math.cos(y);let m=30;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[j],b=p[i],ex=b[0]-a[0],ez=b[1]-a[1],k=dx*ez-dz*ex;if(Math.abs(k)<1e-6)continue;const t=((a[0]-x)*ez-(a[1]-z)*ex)/k,u=((a[0]-x)*dz-(a[1]-z)*dx)/k;if(t>0&&u>=0&&u<=1)m=Math.min(m,t)}return m}
+function vai(q){const f=q.y>F*.6?2:1;let l=null;for(let r=0;r<1.5&&!l;r+=.12)for(let i=0;i<(r?14:1)&&!l;i++){const a=i/14*6.2832;l=livre(q.x+Math.cos(a)*r,q.z+Math.sin(a)*r,f)}if(!l)return false;
+  const d=Math.hypot(l[0]-me.x,l[1]-me.z),v={p0:pcam.position.clone(),q0:pcam.quaternion.clone(),f0:pcam.fov,k:0,r:Math.min(1.5,.65+d*.14),reta:1};me.x=l[0];me.z=l[1];me.y=f===2?F:0;if(f===1&&!inside(outline,me.x,me.z))me.y=LY;me.ey=undefined;solta();me.goal=null;
+  const k=comodo(l[0],l[1],f),p=k&&R[k].poly;if(p&&!ABERTO.includes(k)&&vista(p,me.x,me.z,me.yaw)<2.1){let b=me.yaw,m=0;for(let i=0;i<48;i++){const y=me.yaw+i*Math.PI/24;let c=0;for(const o of[-.5,-.25,0,.25,.5])c+=Math.min(6,vista(p,me.x,me.z,y+o));c-=Math.abs(Math.atan2(Math.sin(y-me.yaw),Math.cos(y-me.yaw)))*.5;if(c>m){m=c;b=y}}me.yaw=b;me.pitch=-.12}
+  if(!still)voo=v;kick(80);return true}
 const anel=new THREE.Mesh(new THREE.RingGeometry(.13,.17,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.85,depthWrite:false,toneMapped:false}));anel.rotation.x=-Math.PI/2;anel.visible=false;anel.renderOrder=5;scene.add(anel);
 const spin=a=>{if(cam===ocam)return;if(mode==='andar'){me.yaw+=a/2;kick();return}const v=pcam.position.clone().sub(pctl.target).applyAxisAngle(V3(0,1,0),a);fly(pctl.target.clone().add(v),pctl.target.clone())};
-const zoom=k=>{if(mode==='andar')return lens(k);if(anim){anim=null;sync()}dolly(k,cam===ocam?ocam.position:rig.C)};
+const zoom=k=>{if(mode==='andar')return avanca(k<1?.8:-.8);if(anim){anim=null;sync()}const b=el.getBoundingClientRect();dolly(k,cam===ocam?ocam.position:k<1?aim({clientX:b.left+b.width/2,clientY:b.top+b.height/2}):rig.C)};
 $('rl').onclick=()=>spin(-Math.PI/4);$('rr').onclick=()=>spin(Math.PI/4);$('zi').onclick=()=>zoom(.75);$('zo').onclick=()=>zoom(1.33);$('zf').onclick=()=>frame();
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.metaKey||e.ctrlKey||e.altKey)return;keys[k]=1;if(anim&&/^(arrow|[wasd]$|[-+=]$)/.test(k)){anim=null;sync()}if(k==='escape'){if(on.medir){on.medir=false;clearM();apply()}else if(mode==='andar')view('3d');else go(whole()?'casa':'a'+fl())}if(k.startsWith('arrow'))e.preventDefault();kick()});
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=0);addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
@@ -806,7 +843,7 @@ let expo=1;const giL=(x,y,z)=>{const g=GI.d;if(!g)return .4;const i=Math.max(0,M
 function photo(){if(dirty>0)sn=0;else sn++;if(shD||sn>0){shadow(sn);shD=false}
   const w=rtM.width,h=rtM.height,wk=mode==='andar';
   // exposição: como o olho, abre um pouco dentro de casa e fecha no jardim
-  const c=wk?pcam.position:null,ins=wk?inside(outline,c.x,c.z)&&c.y<F+H:!(room==='casa'||room==='a1'||['jardim','acesso','patio','varanda'].includes(room)),L=wk?giL(c.x,c.y,c.z):.5,tg=!fora?.98:ins?1.02:.82;GI.w.value=wk&&ins?0:1;const de=tg-expo;if(Math.abs(de)>.004&&!still){expo+=de*.08;if(sn>0)sn=0;kick(2)}else expo=tg;
+  const c=wk?V3(me.cx,me.y+EYE,me.cz):null,ins=wk?inside(outline,c.x,c.z)&&c.y<F+H:!(room==='casa'||room==='a1'||['jardim','acesso','patio','varanda'].includes(room)),L=wk?giL(c.x,c.y,c.z):.5,tg=!fora?.98:ins?1.02:.82;GI.w.value=wk&&ins?0:1;const de=tg-expo;if(Math.abs(de)>.004&&!still){expo+=de*.08;if(sn>0)sn=0;kick(2)}else expo=tg;
   if(sn>0)pcam.setViewOffset(w,h,HAL(sn,2)-.5,HAL(sn,3)-.5,w,h);else pcam.clearViewOffset();
   mirror();ren.setRenderTarget(rtM);ren.clear();ren.render(scene,pcam);const t=Math.tan(pcam.fov*Math.PI/360);
   let u=fAO.uniforms;u.pr.value.set(t*pcam.aspect,t,pcam.near,pcam.far);u.px.value.set(1/w,1/h);u.sd.value=sn;pass(fAO,rtO);
@@ -836,25 +873,27 @@ function aim(e){const vis=o=>{for(;o;o=o.parent)if(!o.visible)return false;retur
 const depthOf=p=>Math.max(.5,p.clone().sub(rig.P).dot(fwd(rig.Y,rig.T))),pts=new Map();let gest=null,moved=0,drag=false;
 const mover=e=>mode==='planta'||(mode==='andar'?e.button===2||held:(tool==='mover')!==(held||e.shiftKey||e.ctrlKey||e.button===2||e.button===1));
 const two=()=>{const[a,b]=[...pts.values()];return{clientX:(a.x+b.x)/2,clientY:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)||1,a:Math.atan2(a.y-b.y,a.x-b.x)}};
-function begin(e,k){vel.k='';vel.x=vel.y=0;vel.t=0;const p=mode==='andar'?null:aim(e);gest={k,x:e.clientX,y:e.clientY,p,z:p&&cam===pcam?depthOf(p):1,d:e.d,a:e.a};if(k==='girar'&&p){const b=el.getBoundingClientRect(),m=aim({clientX:b.left+b.width/2,clientY:b.top+b.height/2}),n=m.distanceTo(rig.P),L=limites(),[x,z]=prende(m.x,m.z,L.c.x,L.c.z,1);if(rig.D<L.D*.5&&n>rig.D*.4&&n<rig.D*1.7&&Math.hypot(x-m.x,z-m.z)<.05){rig.C.copy(m);rig.D=n}}el.style.cursor=k==='girar'?'':'grabbing'}
+function begin(e,k){vel.k='';vel.x=vel.y=0;vel.t=0;const p=mode==='andar'?null:aim(e);gest={k,w:mode==='andar',x:e.clientX,y:e.clientY,p,z:p&&cam===pcam?depthOf(p):1,d:e.d,a:e.a};if(k==='girar'&&p){const b=el.getBoundingClientRect(),m=aim({clientX:b.left+b.width/2,clientY:b.top+b.height/2}),n=m.distanceTo(rig.P),L=limites(),[x,z]=prende(m.x,m.z,L.c.x,L.c.z,1);if(rig.D<L.D*.5&&n>rig.D*.4&&n<rig.D*1.7&&Math.hypot(x-m.x,z-m.z)<.05){rig.C.copy(m);rig.D=n}}el.style.cursor=k==='girar'?'':'grabbing'}
 el.addEventListener('contextmenu',e=>e.preventDefault());
 el.addEventListener('pointerdown',e=>{if(e.button===1)e.preventDefault();if(anim){anim=null;sync()}el.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});drag=true;
   if(pts.size===2){moved=99;begin(two(),'dois')}else if(pts.size===1){moved=0;begin(e,mover(e)?'mover':'girar')}kick()});
-el.addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(!q||!gest)return;q.x=e.clientX;q.y=e.clientY;if(pts.size>2)return;const t=gest.k==='dois'?two():e,dx=t.clientX-gest.x,dy=t.clientY-gest.y;moved+=Math.hypot(dx,dy);if(moved<4)return;const tn=performance.now(),dT=Math.max(4,tn-(vel.t||tn-16))/1000;vel.t=tn;vel.x+=(dx/dT-vel.x)*.45;vel.y+=(dy/dT-vel.y)*.45;const px0=gest.x,py0=gest.y;gest.x=t.clientX;gest.y=t.clientY;
-  if(mode==='andar'){if(gest.k==='girar'){me.yaw+=dx*.0042;me.pitch=Math.max(-1.3,Math.min(1.3,me.pitch+dy*.0042))}else{me.goal=null;const c=Math.cos(me.yaw),n=Math.sin(me.yaw),a=-dx*.008,b=dy*.008;step(c*a-n*b,-n*a-c*b);if(gest.k==='dois'&&Math.abs(t.d-gest.d)>1){lens(gest.d/t.d);gest.d=t.d}}}
+el.addEventListener('pointermove',e=>{const q=pts.get(e.pointerId);if(!q||!gest)return;q.x=e.clientX;q.y=e.clientY;if(pts.size>2||gest.w!==(mode==='andar'))return;const t=gest.k==='dois'?two():e,dx=t.clientX-gest.x,dy=t.clientY-gest.y;moved+=Math.hypot(dx,dy);if(moved<4)return;const tn=performance.now(),dT=Math.max(4,tn-(vel.t||tn-16))/1000;vel.t=tn;vel.x+=(dx/dT-vel.x)*.45;vel.y+=(dy/dT-vel.y)*.45;const px0=gest.x,py0=gest.y;gest.x=t.clientX;gest.y=t.clientY;
+  if(mode==='andar'){if(gest.k==='girar'){me.yaw+=dx*.0042;me.pitch=Math.max(-1.3,Math.min(1.3,me.pitch+dy*.0042))}else{me.goal=null;const c=Math.cos(me.yaw),n=Math.sin(me.yaw),a=-dx*.008,b=dy*.008;step(c*a-n*b,-n*a-c*b);if(gest.k==='dois'&&Math.abs(t.d-gest.d)>1){avanca(Math.log(t.d/gest.d)*2.4);gest.d=t.d}}}
   else if(gest.k==='girar')orbit(dx*.0055,dy*.0055);
   else{arrasta(px0,py0,t.clientX,t.clientY,gest);if(gest.k==='dois'){dolly(gest.d/t.d,gest.p);if(cam===pcam){let da=t.a-gest.a;da=Math.atan2(Math.sin(da),Math.cos(da));orbit(da,0);gest.z=depthOf(gest.p)}gest.d=t.d;gest.a=t.a}}kick()});
-const fim=e=>{if(!pts.delete(e.pointerId))return;if(pts.size===1){const[p]=pts.values();begin({clientX:p.x,clientY:p.y},tool);moved=99;return}if(pts.size)return;drag=false;idle=0;cut=true;el.style.cursor=tool==='mover'||held?'grab':'';const c=e.type==='pointerup'&&moved<4&&e.button===0;if(moved>4&&moved!==99&&gest&&performance.now()-vel.t<60&&!still&&cam===pcam&&!(mode==='andar'&&gest.k!=='girar')){vel.k=gest.k;vel.p=gest.p;vel.z=gest.z}gest=null;kick();if(!c)return;
-  if(on.medir){const h=hit(e,floors);if(h)mark(h.point)}else if(mode==='andar'){const w=walls.filter(q=>q.g.visible&&q.kind!=='g').map(q=>q.g),h=hit(e,[...floors,...stair.children,...w]);if(h&&!w.includes(h.object))me.goal=[h.point.x,h.point.z]}};
+const fim=e=>{if(!pts.delete(e.pointerId))return;if(pts.size===1){const[p]=pts.values();begin({clientX:p.x,clientY:p.y},tool);moved=99;return}if(pts.size)return;drag=false;idle=0;cut=true;el.style.cursor=tool==='mover'||held?'grab':'';const c=e.type==='pointerup'&&moved<8&&e.button===0;if(c)moved=0;if(moved>4&&moved!==99&&gest&&performance.now()-vel.t<60&&!still&&cam===pcam&&!(mode==='andar'&&gest.k!=='girar')){vel.k=gest.k;vel.p=gest.p;vel.z=gest.z}gest=null;kick();if(!c)return;
+  if(on.medir){const h=hit(e,floors);if(h)mark(h.point)}else if(mode==='andar'){const w=walls.filter(q=>q.g.visible&&q.kind!=='g').map(q=>q.g),h=hit(e,[...floors,...stair.children,...w]);if(h&&!w.includes(h.object)&&!voo&&(!floors.includes(h.object)||!vai(h.point)))me.goal=[h.point.x,h.point.z]}};
 el.addEventListener('pointerup',fim);el.addEventListener('pointercancel',fim);
 // anel no chão mostra aonde o clique leva
 el.addEventListener('pointermove',e=>{if(mode!=='andar'||pts.size||e.pointerType==='touch'){if(anel.visible){anel.visible=false;kick(3)}return}const w=walls.filter(q=>q.g.visible&&q.kind!=='g').map(q=>q.g),h=hit(e,[...floors,...stair.children,...w]),ok=!!h&&!w.includes(h.object);if(ok){anel.position.copy(h.point);anel.position.y+=.012}if(ok||anel.visible){anel.visible=ok;kick(3)}});
 el.addEventListener('dblclick',e=>{if(on.medir||mode==='andar')return;const h=hit(e,floors);if(!h)return;const k=h.object.userData;descer(k.room,k.f,h.point.x,h.point.z)});
 // roda, dois dedos no trackpad e pinça aproximam na direção do cursor
-let wT=0,wP=null;const lens=f=>{me.lens=Math.max(.35,Math.min(1.2,(me.lens||1)*f));pcam.fov=wfov()*me.lens;pcam.updateProjectionMatrix();kick()};
-stage.addEventListener('wheel',e=>{if(e.target.closest('.fl'))return;e.preventDefault();if(anim){anim=null;sync()}idle=0;kick(30);const now=performance.now(),u=e.deltaMode===1?16:1,dx=e.deltaX*u,dy=e.deltaY*u;
+let wT=0,wP=null,wS=0;
+stage.addEventListener('wheel',e=>{if(e.target.closest('.fl'))return;e.preventDefault();const now=performance.now(),u=e.deltaMode===1?16:1,dx=e.deltaX*u,dy=e.deltaY*u;
+  // o embalo do gesto que entrou ou saiu não pode continuar empurrando a câmera
+  if(trava){const pausa=now-travaS>140,sg=Math.sign(dy);travaS=now;if(voo||(anim&&now-trava<1000)||(!pausa&&sg===wS&&now-trava<2300))return;trava=0}if(dy)wS=Math.sign(dy);if(anim){anim=null;sync()}idle=0;kick(30);
   if(now-wT>220)wP=null;wT=now;vel.k='';
-  if(mode==='andar'){if(e.ctrlKey)return lens(Math.exp(dy*.01));const c=Math.cos(me.yaw),n=Math.sin(me.yaw),q=v=>Math.max(-60,Math.min(60,v))*.006,a=q(dx),b=-q(dy);step(c*a-n*b,-n*a-c*b);return}
+  if(mode==='andar'){if(e.ctrlKey||Math.abs(dy)>=Math.abs(dx)){if(!dy)return;const r=el.getBoundingClientRect(),y=me.yaw-Math.atan(((e.clientX-r.left)/r.width*2-1)*Math.tan(pcam.fov*Math.PI/360)*pcam.aspect);return avanca(-Math.max(-60,Math.min(60,dy*(e.ctrlKey?5:1)))*.006,-Math.sin(y),-Math.cos(y))}const c=Math.cos(me.yaw),n=Math.sin(me.yaw),q=v=>Math.max(-60,Math.min(60,v))*.006,a=q(dx),b=-q(dy);step(c*a-n*b,-n*a-c*b);return}
   if(!wP||wP.x!==e.clientX||wP.y!==e.clientY||cam===ocam)wP={x:e.clientX,y:e.clientY,p:aim(e)};
   dolly(Math.exp(Math.max(-60,Math.min(60,dy))*(e.ctrlKey?.011:.0032)),wP.p)},{passive:false});
 // teclado fora do modo caminhar: setas arrastam a vista, Shift com setas gira, + e − aproximam
@@ -872,11 +911,11 @@ const ln_=()=>mode==='tracos';function heights(dt){const plan=mode==='planta',w=
     if(!act)top=y0>.05?y0:Math.min(y1,Math.max(y0,0)+.03);if(plan)top=Math.min(top,q.kind==='d'||q.kind==='b'?y1:Math.max(y0,1.2));
     if(plan&&q.kind==='d')top=act?y1:y0;
     if(re)q.cut=auto&&room!=='casa'&&el<(q.rooms[0]==='jardim'?.5:whole()?.42:1.2)&&((q.c[0]-cx)*dx+(q.c[1]-cz)*dz)/hd>th;
-    if(!auto)q.cut=false;if(q.cut)top=Math.min(top,Math.max(y0,.12));
+    if(!auto)q.cut=false;if(q.cut)top=Math.min(top,Math.max(y0,.12));if(w&&some(q))top=y0;
     const mm=act||plan?q.m0:mat.off;if(q.g.material!==mm&&!ln_()){q.g.material=mm;ch=true}if(q.cur!==top){q.cur+=(top-q.cur)*(still?1:Math.min(1,dt*8));if(Math.abs(top-q.cur)<.003)q.cur=top;const h=q.cur-y0;q.g.visible=h>.004;if(h>.004)q.g.scale.y=h;ch=true}}
   if(escG.w)for(const[o,l]of escG.w){const v=!l.length||l.some(q=>q.g.visible&&q.g.scale.y>1.9);if(o.visible!==v){o.visible=v;shD=true;ch=true}}
-  if(ch)kick(4)}
-function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ren.setSize(w,h);sizeFX(w,h);lr.setSize(w,h);pcam.aspect=w/h;if(mode==='andar')pcam.fov=wfov()*(me.lens||1);pcam.updateProjectionMatrix();
+  isola();if(ch)kick(4)}
+function size(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;ren.setSize(w,h);sizeFX(w,h);lr.setSize(w,h);pcam.aspect=w/h;if(mode==='andar')pcam.fov=wfov()*me.ls;pcam.updateProjectionMatrix();
   const b=ocam.userData.b||[9,13],k=Math.max(b[0]/w,b[1]/h)/2;Object.assign(ocam,{left:-w*k,right:w*k,top:h*k,bottom:-h*k});ocam.updateProjectionMatrix();if(mode!=='andar'&&!anim){const D=limites().D;if(rig.F&&cam===pcam&&rig.F!==D){rig.D*=D/rig.F;guard()}rig.F=D}kick(20)}
 const ro=new ResizeObserver(size);ro.observe(stage);size();
 rig.F=limites().D;{const[p,t]=pose();pcam.position.copy(p);pctl.target.copy(t);pcam.lookAt(t);sync()}ocam.lookAt(0,-1e5,0);ocam.rotation.set(-Math.PI/2,0,0);apply();$('load').remove();for(const[i,k]of['fora','estudio','vazio'].entries())setTimeout(()=>luz(k),300+i*900);
@@ -884,8 +923,8 @@ const clock=new THREE.Clock();
 ren.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),.05),g=on.sep&&room==='casa'?2.4:0;
   if(Math.abs(gap-g)>.003){gap+=(g-gap)*(still?1:Math.min(1,dt*6));G[2].position.y=F+gap;GI.gap.value=gap;shD=true;kick()}else if(gap!==g){gap=g;G[2].position.y=F+g;GI.gap.value=g;shD=true;kick()}
   if(mode==='andar'){glide(dt);walk(dt)}
-  else if(anim){anim.k=Math.min(1,anim.k+dt/.85);const k=anim.k,e=k<.5?4*k**3:1-(2-2*k)**3/2,a=anim.s0,b=anim.s1;pctl.target.lerpVectors(anim.t0,anim.t1,e);pcam.position.setFromSphericalCoords(a.radius+(b.radius-a.radius)*e,a.phi+(b.phi-a.phi)*e,a.theta+anim.q*e).add(pctl.target);pcam.lookAt(pctl.target);sync();if(k>=1){anim=null;cut=true}kick()}
-  else if(cam===pcam){glide(dt);keyNav(dt);rigStep(dt)}else keyNav(dt);
+  else if(anim){anim.k=Math.min(1,anim.k+dt/.85);const k=anim.k,e=k<.5?4*k**3:1-(2-2*k)**3/2,a=anim.s0,b=anim.s1;pctl.target.lerpVectors(anim.t0,anim.t1,e);pcam.position.setFromSphericalCoords(a.radius+(b.radius-a.radius)*e,a.phi+(b.phi-a.phi)*e,a.theta+anim.q*e).add(pctl.target);pcam.lookAt(pctl.target);if(anim.f0){pcam.fov=34+(anim.f0-34)*(1-e);pcam.updateProjectionMatrix()}sync();if(k>=1){anim=null;cut=true}kick()}
+  else if(cam===pcam){if(pcam.fov!==34){pcam.fov=Math.abs(pcam.fov-34)<.05?34:34+(pcam.fov-34)*Math.exp(-dt*9);pcam.updateProjectionMatrix();kick()}glide(dt);keyNav(dt);rigStep(dt)}else keyNav(dt);
   if(lastP.distanceToSquared(pcam.position)>1e-4){idle=0;cut=true;lastP.copy(pcam.position)}else idle+=dt;
   heights(dt);
   if(mode==='planta'||mode==='tracos'){if(dirty>0){if(shD){shadow(0);shD=false}pcam.clearViewOffset();ren.setRenderTarget(null);ren.render(scene,cam)}}else if(dirty>0||sn<SN)photo();if(dirty>0){dirty--;lr.render(scene,cam);
