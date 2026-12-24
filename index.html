@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Casa em 3D</title>
 <meta name="robots" content="noindex,nofollow">
-<meta name="claude:search" content="Maquete 3D realista e navegável de uma casa de dois andares, com luz natural e materiais de render de arquitetura. Escolha a casa inteira, um andar ou um ambiente, troque a vista (perspectiva, de cima, de frente, de baixo, só traços, planta baixa com cotas), caminhe por dentro subindo a escada, ligue ou desligue a decoração e meça distâncias.">
+<meta name="claude:search" content="Maquete 3D realista e navegável de uma casa de dois andares, com luz natural e materiais de render de arquitetura. Escolha a casa inteira, um andar ou um ambiente, troque a vista (perspectiva, de cima, de frente, de baixo, só traços, planta baixa com cotas), caminhe por dentro subindo a escada, ligue ou desligue móveis e decoração e meça distâncias.">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#e8eaea;--pan:#fff;--ink:#17191b;--mut:#62686c;--ln:#e3e6e7;--acc:#2146c7;--soft:#f1f3f4;--est:#a04a12}
@@ -75,7 +75,7 @@ dt{color:#40464a}dd{margin:0;flex:none;font-variant-numeric:tabular-nums;text-al
     <div id="load">Montando a maquete</div>
     <div class="fl" id="views"></div>
     <div id="hint"></div>
-    <div class="fl" id="tog"><button data-t="deco" aria-pressed="true">Decoração</button><button data-t="nomes" aria-pressed="true">Nomes</button><button data-t="medir" aria-pressed="false">Medir</button><button id="tel" data-t="telhado" aria-pressed="true">Telhado</button><button id="sep" data-t="sep" aria-pressed="false">Separar andares</button></div>
+    <div class="fl" id="tog"><button data-t="mov" aria-pressed="true">Decoração</button><button data-t="nomes" aria-pressed="true">Nomes</button><button data-t="medir" aria-pressed="false">Medir</button><button id="tel" data-t="telhado" aria-pressed="true">Telhado</button><button id="sep" data-t="sep" aria-pressed="false">Separar andares</button></div>
     <div class="fl" id="pad"><i></i><button data-k="w" aria-label="Andar para a frente">↑</button><i></i><button data-k="q" aria-label="Virar à esquerda">↶</button><button data-k="s" aria-label="Andar para trás">↓</button><button data-k="e" aria-label="Virar à direita">↷</button></div>
     <div class="fl" id="nav"><button class="t" data-n="mover" aria-pressed="true">Mover</button><button class="t" data-n="girar" aria-pressed="false">Girar</button><i></i><button id="rl" aria-label="Girar para a esquerda">↶</button><button id="rr" aria-label="Girar para a direita">↷</button><button id="zo" aria-label="Afastar">−</button><button id="zi" aria-label="Aproximar">+</button><button id="zf" aria-label="Enquadrar de novo">⤢</button></div>
     <div class="fl" id="card"><button id="ch" aria-expanded="false" aria-controls="side" title="Abrir ou fechar as medidas"><span></span><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="side" hidden></div></div>
@@ -423,7 +423,7 @@ for(let j=0;j<15;j++){const[a,b]=line(j),[c,d]=line(j+1),mid=line(j+.5),h=(j+1)*
 
 // ---------- móveis: [x0,z0,x1,z1], frente para n, s, e ou w
 const FR={s:0,n:Math.PI,e:Math.PI/2,w:-Math.PI/2};
-// decoração: mesma regra dos móveis, mas liga e desliga pelo botão Decoração e não barra a passagem
+// decoração: aparece e some junto com os móveis pelo botão Decoração, e não barra a passagem
 function deco(f,room,box,dir,build){put(f,room,box,dir,build,0,0);furn[furn.length-1].userData.deco=1}
 function put(f,room,[x0,z0,x1,z1],dir,build,fixed=0,solid=1){const g=new THREE.Group(),v=dir==='e'||dir==='w',w=v?z1-z0:x1-x0,d=v?x1-x0:z1-z0;
   const b=(m,bw,bh,bd,x,y,z,r=.012)=>{const k=r&&Math.min(bw,bh,bd)>r*2.2?new RoundedBoxGeometry(bw,bh,bd,2,r):new THREE.BoxGeometry(bw,bh,bd);if(m===mat.tij){const u=k.attributes.uv,S=[[bd,bh],[bw,bd],[bw,bh]];for(let i=0;i<u.count;i++){const q=S[i>>3];u.setXY(i,u.getX(i)*q[0],u.getY(i)*q[1])}}const o=new THREE.Mesh(k,m);o.position.set(x,y+bh/2,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
@@ -587,7 +587,7 @@ function dolly(f,pt){const c=cam===ocam?ocam.position:rig.C,b=R[room].b,[x,z]=pr
   const n=cerca(rig.D*f,.9,limites().D*1.25*abre(rig.T)),q=1-n/rig.D;c.lerp(V3(x,pt.y,z),q);rig.D=n;guard()}
 const VW={'3d':'Perspectiva',cima:'De cima',frente:'De frente',baixo:'De baixo',tracos:'Só traços',planta:'Planta baixa',andar:'Caminhar'};
 const HT={'3d':'Arraste para deslizar, role para aproximar, use o botão direito para girar. Dois cliques levam você para dentro.',cima:'Arraste para deslizar. O botão direito gira.',frente:'A parede entre você e o ambiente baixa sozinha.',baixo:'O andar visto por baixo, sem o piso. Arraste para girar.',tracos:'Só as linhas. Arraste para girar.',planta:'Em laranja, com ≈, medidas deduzidas.',andar:'Arraste para olhar em volta. Clique no chão para ir até lá, ou role para andar.'};
-let room='casa',mode='3d',anim=null,cam=pcam,dirty=60,gap=0;const on={mov:true,deco:true,nomes:false,medir:false,sep:false,telhado:true},keys={};
+let room='casa',mode='3d',anim=null,cam=pcam,dirty=60,gap=0;const on={mov:true,nomes:false,medir:false,sep:false,telhado:true},keys={};
 const kick=(n=8)=>{dirty=Math.max(dirty,n)};
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fl=()=>R[room].f||0,whole=()=>room==='casa'||room==='a1'||room==='a2';
@@ -648,9 +648,9 @@ function ui(){document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('a
   if($('side').dataset.k!==room){$('side').dataset.k=room;const a=room==='casa'?AR.casa:whole()?AR.pav:m2(r)&&m2(r)+' m²';$('ch').querySelector('span').innerHTML=`<b>${r.n}</b>${a?`<em>${a}</em>`:''}`;$('side').innerHTML=h;$('side').scrollTop=0}
   $('sep').style.display=room==='casa'&&!['planta','andar'].includes(mode)?'':'none';$('pad').style.display=mode==='andar'?'grid':'none';
   kick(30)}
-let hintT,aviso=false;
+let hintT;
 let gi=true,fora=true;function apply(){const plan=mode==='planta',w=mode==='andar',ln=mode==='tracos';if(plan&&room==='casa')room='a2';
-  if(w)enter();ui();$('hint').textContent=aviso?'Ainda não há itens de decoração na casa.':on.medir?'Clique em dois pontos do piso para medir a distância.':HT[mode];aviso=false;$('hint').style.opacity=1;clearTimeout(hintT);if(!on.medir)hintT=setTimeout(()=>$('hint').style.opacity=0,7000);
+  if(w)enter();ui();$('hint').textContent=on.medir?'Clique em dois pontos do piso para medir a distância.':HT[mode];$('hint').style.opacity=1;clearTimeout(hintT);if(!on.medir)hintT=setTimeout(()=>$('hint').style.opacity=0,7000);
   if(!w)anel.visible=false;cam=plan?ocam:pcam;octl.enabled=plan;pctl.enabled=!plan&&!w;if(w)me.lens=1;pcam.fov=w?wfov():34;pcam.near=w?.08:.5;pcam.updateProjectionMatrix();
   
   for(const m of surf)m.visible=!ln;lines.forEach(l=>l.visible=ln);sun.castShadow=!plan;ground.visible=!plan&&!ln&&mode!=='baixo'&&(fl()!==2||w);
@@ -663,7 +663,7 @@ let gi=true,fora=true;function apply(){const plan=mode==='planta',w=mode==='anda
   // de baixo, o piso some para o andar inteiro aparecer
   [...floors,...chao].forEach(o=>o.visible=mode!=='baixo');
   ceils.forEach(c=>c.visible=w||(mode==='baixo'&&shown(c.userData.room,c.userData.f)));
-  furn.forEach(g=>g.visible=(w||shown(g.userData.room,g.userData.f)||(g.userData.room==='sala'&&room==='escada'))&&(on.mov||!!g.userData.fixed)&&(on.deco||!g.userData.deco)&&mode!=='baixo'&&!(plan&&g.userData.up));
+  furn.forEach(g=>g.visible=(w||shown(g.userData.room,g.userData.f)||(g.userData.room==='sala'&&room==='escada'))&&(on.mov||!!g.userData.fixed)&&mode!=='baixo'&&!(plan&&g.userData.up));
   leaves.forEach(l=>l.visible=(plan||ln)&&(whole()?l.userData.f===fl()||room==='casa':l.userData.rooms.includes(room)));
   dims.forEach(o=>o.visible=plan&&shown(o.userData.r,o.userData.f)&&(on.mov||!o.userData.mov)&&(!whole()||!o.userData.mov));
   for(const[k,o]of Object.entries(labels))o.visible=on.nomes&&!w&&!on.medir&&whole()&&room!=='casa'&&R[k].f===fl();
@@ -671,7 +671,7 @@ let gi=true,fora=true;function apply(){const plan=mode==='planta',w=mode==='anda
 function go(r){if(!R[r])return;if(mode==='andar'&&r==='casa')mode='3d';if(mode==='planta'&&r==='casa')r='a2';if(mode==='andar'&&!R[r].w)r=R[r].f===1?'sala1':'quarto';room=r;clearM();apply();frame();}
 function view(m){if(m==='andar'&&mode!=='andar'&&mode!=='planta')return descer(R[room].w?room:fl()===1||room==='casa'?'sala1':'quarto');const was=mode;mode=m;if(m==='baixo'&&room==='casa')room='a2';if(was==='andar'&&m!=='andar'){pcam.rotation.set(0,0,0);pctl.target.set(me.x-Math.sin(me.yaw),me.y+1,me.z-Math.cos(me.yaw))}clearM();apply();frame();if(m==='3d'&&was!=='3d')kick(60)}
 $('views').innerHTML=Object.entries(VW).map(([k,n])=>`<button data-m="${k}">${n}</button>`).join('');
-document.addEventListener('click',e=>{const t=e.target.closest('[data-r],[data-m],[data-t]');if(!t)return;if(t.dataset.r)go(t.dataset.r);else if(t.dataset.m)view(t.dataset.m);else{const k=t.dataset.t;on[k]=!on[k];aviso=k==='deco'&&!furn.some(g=>g.userData.deco);if(k==='medir'){clearM();if(on.medir&&mode==='andar'){mode='planta';apply();frame()}}apply();if(k==='sep')frame()}});
+document.addEventListener('click',e=>{const t=e.target.closest('[data-r],[data-m],[data-t]');if(!t)return;if(t.dataset.r)go(t.dataset.r);else if(t.dataset.m)view(t.dataset.m);else{const k=t.dataset.t;on[k]=!on[k];if(k==='medir'){clearM();if(on.medir&&mode==='andar'){mode='planta';apply();frame()}}apply();if(k==='sep')frame()}});
 $('ch').onclick=()=>{const o=$('side').hidden;$('side').hidden=!o;$('card').classList.toggle('open',o);$('ch').setAttribute('aria-expanded',o)};
 // entra na casa com um voo contínuo, sem corte
 let voo=null;
@@ -708,7 +708,7 @@ const pass=(m,t)=>{fsq.material=m;ren.setRenderTarget(t);ren.render(fsc,fcam)};
 let sn=0,shD=true;const SN=phone?16:40,off0=new THREE.PerspectiveCamera(1,1,.01,.02);off0.position.set(0,900,0);
 // a sombra é sempre a da casa montada por inteiro, mesmo quando uma parede está rebaixada na vista
 function shadow(j){const sv=[],vis=(o,v)=>{sv.push([o,o.visible]);o.visible=v},cs=room==='casa'&&mode!=='andar',rf=fora&&(!cs||(on.telhado&&!on.sep));vis(G[1],fora||fl()===1);vis(G[2],fora||fl()===2);vis(roof,rf);const rc=roof.children.map(o=>o.castShadow);roof.children.forEach(o=>o.castShadow=true);
-  for(const q of walls){sv.push([q.g,q.g.visible]);q.g.visible=true;q.sy=q.g.scale.y;q.g.scale.y=q.y1-q.y0}for(const g of furn)vis(g,mode!=='baixo'&&(on.mov||!!g.userData.fixed)&&(on.deco||!g.userData.deco));const sp=stair.parent,sy=stair.position.y,sw=stair.visible;stair.visible=true;stair.position.y=sp===G[2]?-F:0;ceils.forEach(c=>vis(c,false));
+  for(const q of walls){sv.push([q.g,q.g.visible]);q.g.visible=true;q.sy=q.g.scale.y;q.g.scale.y=q.y1-q.y0}for(const g of furn)vis(g,mode!=='baixo'&&(on.mov||!!g.userData.fixed));const sp=stair.parent,sy=stair.position.y,sw=stair.visible;stair.visible=true;stair.position.y=sp===G[2]?-F:0;ceils.forEach(c=>vis(c,false));
   const b=sun.target.position;sun.position.copy(SUN);if(j){sun.position.x+=(HAL(j,2)-.5)*(fora?.05:.22);sun.position.y+=(HAL(j,3)-.5)*(fora?.05:.1);sun.position.z+=(HAL(j,5)-.5)*(fora?.05:.22)}sun.position.multiplyScalar(30).add(b);
   ren.shadowMap.needsUpdate=true;ren.setRenderTarget(rtS);ren.render(scene,off0);for(const q of walls)q.g.scale.y=q.sy;for(const[o,v]of sv.reverse())o.visible=v;roof.children.forEach((o,i)=>o.castShadow=rc[i]);stair.visible=sw;stair.position.y=sy}
 const HAL=(i,b)=>{let f=1,r=0;while(i>0){f/=b;r+=f*(i%b);i=Math.floor(i/b)}return r};
